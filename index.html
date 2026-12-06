@@ -1,0 +1,3693 @@
+<meta charset="UTF-8" />
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>地図記号ランド</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #1e293b;
+      --bg-app: #f8faf6;
+      --card-bg: #ffffff;
+      --primary: #16a34a;
+      --primary-light: #dcfce7;
+      --primary-dark: #14532d;
+      --accent: #ea580c;
+      --accent-light: #ffedd5;
+      --blue: #0284c7;
+      --blue-light: #e0f2fe;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --rose: #e11d48;
+      --rose-light: #ffe4e6;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --border: #cbd5e1;
+      --font-round: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Rounded Mplus 1c', 'BIZ UDGothic', 'Yu Gothic', sans-serif;
+
+      /* スーパーエリプス (n=2.5) に基づくなめらかなカーブのかわいい面取りクリップパス */
+      --clip-super-sq: polygon(50.00% 0.00%, 60.53% 0.04%, 70.92% 0.42%, 80.58% 1.88%, 88.66% 5.38%, 94.62% 11.34%, 98.12% 19.42%, 99.58% 29.08%, 99.96% 39.47%, 100.00% 50.00%, 99.96% 60.53%, 99.58% 70.92%, 98.12% 80.58%, 94.62% 88.66%, 88.66% 94.62%, 80.58% 98.12%, 70.92% 99.58%, 60.53% 99.96%, 50.00% 100.00%, 39.47% 99.96%, 29.08% 99.58%, 19.42% 98.12%, 11.34% 94.62%, 5.38% 88.66%, 1.88% 80.58%, 0.42% 70.92%, 0.04% 60.53%, 0.00% 50.00%, 0.04% 39.47%, 0.42% 29.08%, 1.88% 19.42%, 5.38% 11.34%, 11.34% 5.38%, 19.42% 1.88%, 29.08% 0.42%, 39.47% 0.04%);
+      --clip-super-rect: polygon(calc(100% - 28.00px) 0.00px, calc(100% - 22.10px) 0.02px, calc(100% - 16.28px) 0.24px, calc(100% - 10.88px) 1.05px, calc(100% - 6.35px) 3.01px, calc(100% - 3.01px) 6.35px, calc(100% - 1.05px) 10.88px, calc(100% - 0.24px) 16.28px, calc(100% - 0.02px) 22.10px, calc(100% - 0.00px) 28.00px, calc(100% - 0.00px) calc(100% - 28.00px), calc(100% - 0.02px) calc(100% - 22.10px), calc(100% - 0.24px) calc(100% - 16.28px), calc(100% - 1.05px) calc(100% - 10.88px), calc(100% - 3.01px) calc(100% - 6.35px), calc(100% - 6.35px) calc(100% - 3.01px), calc(100% - 10.88px) calc(100% - 1.05px), calc(100% - 16.28px) calc(100% - 0.24px), calc(100% - 22.10px) calc(100% - 0.02px), calc(100% - 28.00px) calc(100% - 0.00px), 28.00px calc(100% - 0.00px), 22.10px calc(100% - 0.02px), 16.28px calc(100% - 0.24px), 10.88px calc(100% - 1.05px), 6.35px calc(100% - 3.01px), 3.01px calc(100% - 6.35px), 1.05px calc(100% - 10.88px), 0.24px calc(100% - 16.28px), 0.02px calc(100% - 22.10px), 0.00px calc(100% - 28.00px), 0.00px 28.00px, 0.02px 22.10px, 0.24px 16.28px, 1.05px 10.88px, 3.01px 6.35px, 6.35px 3.01px, 10.88px 1.05px, 16.28px 0.24px, 22.10px 0.02px, 28.00px 0.00px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: var(--font-round);
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-outer);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 16:9 ステージ（スクロールなし） */
+    #app-stage {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      background: var(--bg-app);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      color: var(--text-main);
+    }
+
+    /* ==================== カプセル型ボタン（単一枠・二重枠なし） ==================== */
+    .capsule-btn {
+      border-radius: 9999px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 0.55vh 1.15vw;
+      font-size: clamp(11px, 1.15vw, 16px);
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35vw;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+    }
+
+    .capsule-btn:hover {
+      transform: translateY(-1px);
+      background: #f8fafc;
+    }
+
+    .capsule-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .capsule-btn.primary {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .capsule-btn.primary:hover {
+      background: #15803d;
+    }
+
+    .capsule-btn.home-btn {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 3px 0 #86efac;
+    }
+
+    .capsule-btn.blue {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    .capsule-btn.orange {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #c2410c;
+    }
+
+    .capsule-btn.purple {
+      background: #7c3aed;
+      border-color: #6d28d9;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #6d28d9;
+    }
+
+    .capsule-btn.amber {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 3px 0 #fcd34d;
+    }
+
+    .capsule-btn.teal {
+      background: #ccfbf1;
+      border-color: #0d9488;
+      color: #115e59;
+      box-shadow: 0 3px 0 #5eead4;
+    }
+
+    /* 画面きょうつうフローティングボタン */
+    .floating-controls {
+      position: absolute;
+      top: 1.4%;
+      right: 1.3%;
+      z-index: 60;
+      display: flex;
+      gap: 0.55vw;
+      align-items: center;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      padding: 1.5% 1.8%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================== なめらか面取りカード（外枠ラッパー1重のみ） ==================== */
+    .super-rect-frame {
+      background: var(--frame-border, #cbd5e1);
+      padding: var(--frame-bw, 3px);
+      clip-path: var(--clip-super-rect);
+      display: flex;
+    }
+
+    .super-rect-body {
+      width: 100%;
+      height: 100%;
+      background: var(--frame-bg, #ffffff);
+      clip-path: var(--clip-super-rect);
+    }
+
+    .super-sq-frame {
+      background: var(--frame-border, #cbd5e1);
+      padding: var(--frame-bw, 2.5px);
+      border-radius: 10px;
+      display: flex;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .super-sq-body {
+      width: 100%;
+      height: 100%;
+      background: var(--frame-bg, #ffffff);
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== ホーム画面 ==================== */
+    #screen-home {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(34, 197, 94, 0.14) 0%, transparent 35%),
+        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.14) 0%, transparent 38%),
+        linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
+      justify-content: space-between;
+      padding: 2% 2.8%;
+    }
+
+    .station-banner-wrap {
+      align-self: center;
+      --frame-border: #1e293b;
+      --frame-bw: 3.5px;
+      --frame-bg: #ffffff;
+      margin-top: 0.2vh;
+      filter: drop-shadow(0 4px 0 #cbd5e1);
+    }
+
+    .station-banner {
+      padding: 1vh 3.8vw 1.2vh;
+      text-align: center;
+    }
+
+    .station-line {
+      height: 0.8vh;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #16a34a 0%, #16a34a 42%, #ea580c 42%, #ea580c 58%, #0284c7 58%, #0284c7 100%);
+      margin: 0.45vh 0;
+    }
+
+    .station-title {
+      font-size: clamp(22px, 3vw, 42px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .station-sub {
+      font-size: clamp(11px, 1.1vw, 15px);
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* 8つのメニューカード（4列 × 2行 なめらか面取り長方形） */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 1.6%;
+      flex: 1;
+      margin-top: 2%;
+      margin-bottom: 0.4%;
+    }
+
+    .menu-card-wrap {
+      --frame-border: var(--card-accent, #16a34a);
+      --frame-bw: 3.5px;
+      --frame-bg: #ffffff;
+      cursor: pointer;
+      transition: transform 0.14s;
+      filter: drop-shadow(0 4px 0 rgba(15, 23, 42, 0.08));
+    }
+
+    .menu-card-wrap:hover {
+      transform: translateY(-3px);
+    }
+
+    .menu-card-wrap:active {
+      transform: translateY(2px);
+    }
+
+    .menu-card {
+      padding: 1.4% 1.6%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-badge {
+      position: absolute;
+      top: 7%;
+      left: 6%;
+      background: var(--card-accent);
+      color: #fff;
+      font-size: clamp(10px, 0.98vw, 14px);
+      font-weight: 900;
+      padding: 0.25vh 0.85vw;
+      border-radius: 8px;
+    }
+
+    .menu-icon {
+      font-size: clamp(26px, 3.3vw, 48px);
+      line-height: 1;
+      margin-bottom: 0.7vh;
+      margin-top: 1.2vh;
+    }
+
+    .menu-name {
+      font-size: clamp(14px, 1.6vw, 23px);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .menu-desc {
+      font-size: clamp(10px, 1vw, 14px);
+      font-weight: 700;
+      color: #475569;
+      margin-top: 0.5vh;
+      line-height: 1.3;
+    }
+
+    /* ==================== ① 地図記号パネル ==================== */
+    #screen-panel {
+      gap: 1.2%;
+      padding-top: 1.2%;
+    }
+
+    .panel-header {
+      height: 6%;
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      margin-right: 15vw;
+    }
+
+    .panel-title {
+      font-size: clamp(16px, 1.8vw, 26px);
+      font-weight: 900;
+      color: #15803d;
+    }
+
+    .panel-sub {
+      font-size: clamp(11px, 1.15vw, 16px);
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .panel-grid-27 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 1.1%;
+      min-height: 0;
+    }
+
+    /* 地図記号ごとのタイルを角丸長方形に統一 */
+    .panel-tile,
+    .list-tile {
+      border-radius: 10px;
+      clip-path: none;
+    }
+
+    .panel-tile .super-sq-body,
+    .list-tile .super-sq-body {
+      border-radius: 7px;
+      clip-path: none;
+    }
+
+    .panel-tile {
+      --frame-border: #cbd5e1;
+      --frame-bw: 2.5px;
+      --frame-bg: #ffffff;
+      cursor: pointer;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .panel-tile:hover {
+      transform: scale(1.05);
+      --frame-border: #16a34a;
+    }
+
+    .panel-tile .super-sq-body {
+      padding: 10%;
+    }
+
+    .panel-tile svg {
+      width: 78%;
+      height: 78%;
+    }
+
+    /* 全画面表示オーバーレイ */
+    .panel-fullscreen-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .panel-fullscreen-overlay.active {
+      display: flex;
+    }
+
+    .panel-edge-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 92;
+      color: #94a3b8;
+      opacity: 0.72;
+      font-size: clamp(36px, 5vw, 68px);
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .panel-edge-arrow-left { left: 2.2%; }
+    .panel-edge-arrow-right { right: 2.2%; }
+
+    .panel-fullscreen-svg {
+      width: 88%;
+      height: 88%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel-fullscreen-svg svg {
+      width: 100%;
+      height: 100%;
+      max-width: 84vh;
+      max-height: 84vh;
+    }
+
+    /* 右上マスク（100%不透明・カプセル型） */
+    .panel-name-mask {
+      position: absolute;
+      top: 2.5%;
+      right: 2%;
+      z-index: 95;
+      min-width: 19vw;
+      height: auto;
+      min-height: 7.5vh;
+      padding: 1vh 2.2vw;
+      border-radius: 9999px;
+      border: 3px solid #1e293b;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 2.3vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      max-width: 72vw;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s, height 0.15s;
+    }
+
+    .panel-name-mask:hover {
+      transform: scale(1.03);
+    }
+
+    .panel-name-mask.revealed {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #0f172a;
+      font-size: clamp(36px, 4.6vw, 68px);
+    }
+
+    .panel-fs-close {
+      position: absolute;
+      bottom: 2.5%;
+      right: 2%;
+      z-index: 95;
+    }
+
+    /* ==================== ② 地図記号いちらん ==================== */
+    #screen-list {
+      gap: 1.4%;
+      padding-top: 1.2%;
+    }
+
+    .list-header-row {
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+      height: 6%;
+      margin-right: 15vw;
+    }
+
+    .list-header-title {
+      font-size: clamp(16px, 1.8vw, 26px);
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    /* 地図記号パネルのサブ説明と同じ文字スタイル */
+    .list-header-sub {
+      font-size: clamp(11px, 1.15vw, 16px);
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .detail-box-wrap {
+      height: 32%;
+      --frame-border: #16a34a;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+    }
+
+    .detail-box {
+      cursor: pointer;
+      padding: 1.2% 2%;
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+    }
+
+    /* 無地状態（初期表示・二重枠なし） */
+    .detail-box.empty-state {
+      background: #ffffff;
+    }
+
+    .detail-symbol-frame {
+      height: 92%;
+      aspect-ratio: 1 / 1;
+      --frame-border: #cbd5e1;
+      --frame-bw: 2.5px;
+      --frame-bg: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .detail-symbol-frame .super-sq-body {
+      padding: 10%;
+    }
+
+    .detail-symbol-frame svg {
+      width: 84%;
+      height: 84%;
+    }
+
+    .detail-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.6vh;
+      min-width: 0;
+    }
+
+    .detail-top-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+    }
+
+    .detail-cat {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: clamp(11px, 1.15vw, 16px);
+      font-weight: 900;
+      padding: 0.25vh 0.9vw;
+      border-radius: 9999px;
+    }
+
+    .detail-name {
+      font-size: clamp(20px, 2.4vw, 35px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .detail-meaning {
+      font-size: clamp(13px, 1.35vw, 19px);
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .detail-origin {
+      background: #fefce8;
+      border-left: 5px solid #eab308;
+      border-radius: 0 12px 12px 0;
+      padding: 0.55vh 1vw;
+      font-size: clamp(12px, 1.2vw, 17px);
+      font-weight: 700;
+      color: #713f12;
+      line-height: 1.35;
+    }
+
+    /* 下部パネルいちらん（9れつ × 3ぎょう = 27パネル） */
+    .symbol-grid-27 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0.9%;
+      min-height: 0;
+    }
+
+    .list-tile {
+      --frame-border: #cbd5e1;
+      --frame-bw: 2.5px;
+      --frame-bg: #ffffff;
+      cursor: pointer;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .list-tile:hover {
+      transform: scale(1.04);
+      --frame-border: #16a34a;
+    }
+
+    .list-tile.selected {
+      --frame-border: #15803d;
+      --frame-bg: #dcfce7;
+      transform: scale(1.05);
+    }
+
+    .list-tile .super-sq-body {
+      padding: 6%;
+    }
+
+    .list-tile svg {
+      width: 60%;
+      height: 60%;
+      transition: width 0.15s, height 0.15s;
+    }
+
+    .symbol-grid-27.hide-labels .list-tile svg {
+      width: 76%;
+      height: 76%;
+    }
+
+    .symbol-card-name {
+      font-family: var(--font-round);
+      font-size: clamp(9px, 0.9vw, 13px);
+      font-weight: 700;
+      color: #334155;
+      margin-top: 2%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 92%;
+    }
+
+    .symbol-grid-27.hide-labels .symbol-card-name {
+      display: none;
+    }
+
+    /* ==================== ③ 地図記号さがしタイムアタック ==================== */
+    #screen-timeattack {
+      gap: 1.4%;
+      padding-top: 1.2%;
+      position: relative;
+    }
+
+    .ta-top-bar-wrap {
+      height: 14%;
+      --frame-border: #ea580c;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      margin-right: 15vw;
+    }
+
+    .ta-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2%;
+    }
+
+    .ta-prompt-label {
+      font-size: clamp(12px, 1.2vw, 17px);
+      font-weight: 700;
+      color: #ea580c;
+    }
+
+    .ta-target-word {
+      font-size: clamp(22px, 2.7vw, 38px);
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffedd5;
+      padding: 0.3vh 2vw;
+      border-radius: 9999px;
+    }
+
+    .ta-stats {
+      display: flex;
+      gap: 1.3vw;
+      align-items: center;
+    }
+
+    .ta-stat-box {
+      text-align: center;
+    }
+
+    .ta-stat-title {
+      font-size: clamp(10px, 0.95vw, 13px);
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .ta-stat-val {
+      font-size: clamp(16px, 1.85vw, 27px);
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ta-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 1.1%;
+      min-height: 0;
+    }
+
+    .ta-tile {
+      --frame-border: #fb923c;
+      --frame-bw: 2.5px;
+      --frame-bg: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.25s;
+    }
+
+    .ta-tile:hover {
+      transform: scale(1.06);
+      --frame-border: #ea580c;
+    }
+
+    .ta-tile.cleared {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.4);
+    }
+
+    .ta-tile.wrong-shake {
+      animation: shake 0.32s ease;
+      --frame-border: #e11d48;
+    }
+
+    .ta-tile .super-sq-body {
+      padding: 12%;
+    }
+
+    .ta-tile svg {
+      width: 78%;
+      height: 78%;
+    }
+
+    /* タイムアタック開始前マスクオーバーレイ（100%完全不透明ソリッドカラー） */
+    .ta-start-overlay-wrap {
+      position: absolute;
+      inset: 16.5% 1.8% 1.5% 1.8%;
+      --frame-border: #ea580c;
+      --frame-bw: 3.5px;
+      --frame-bg: #fff7ed;
+      opacity: 1;
+      z-index: 30;
+    }
+
+    .ta-start-overlay-wrap.hidden {
+      display: none;
+    }
+
+    .ta-start-overlay {
+      background: #fff7ed;
+      opacity: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2vh;
+      text-align: center;
+      padding: 2%;
+    }
+
+    /* ==================== ④ 地図記号早おしバトル ==================== */
+    #screen-battle {
+      gap: 1.5%;
+      justify-content: space-between;
+    }
+
+    .battle-header {
+      height: 11%;
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+      margin-right: 15vw;
+    }
+
+    .battle-scoreboard-wrap {
+      flex: 1;
+      height: 100%;
+      --frame-border: #0284c7;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+    }
+
+    .battle-scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6vh 2vw;
+    }
+
+    .player-score {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      font-size: clamp(14px, 1.5vw, 22px);
+      font-weight: 900;
+    }
+
+    .score-dots {
+      display: flex;
+      gap: 0.4vw;
+    }
+
+    .score-dot {
+      width: 1.3vw;
+      height: 1.3vw;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+
+    .score-dot.p1-on {
+      background: #0284c7;
+    }
+
+    .score-dot.p2-on {
+      background: #e11d48;
+    }
+
+    .battle-arena-wrap {
+      flex: 1;
+      --frame-border: #cbd5e1;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+    }
+
+    .battle-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5% 2%;
+      position: relative;
+      gap: 2.5vh;
+    }
+
+    .battle-prompt-box-wrap {
+      --frame-border: #3b82f6;
+      --frame-bw: 3px;
+      --frame-bg: #eff6ff;
+    }
+
+    .battle-prompt-box {
+      padding: 1.2vh 3.5vw;
+      text-align: center;
+    }
+
+    .battle-prompt-sub {
+      font-size: clamp(12px, 1.2vw, 17px);
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+
+    .battle-prompt-word {
+      font-size: clamp(26px, 3.4vw, 48px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .battle-choices-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.6vw;
+      width: 88%;
+      height: 44%;
+    }
+
+    .battle-choice-btn {
+      --frame-border: #334155;
+      --frame-bw: 3.5px;
+      --frame-bg: #f8fafc;
+      cursor: pointer;
+    }
+
+    .battle-choice-btn:hover {
+      transform: translateY(-3px);
+      --frame-bg: #f0f9ff;
+      --frame-border: #0284c7;
+    }
+
+    .battle-choice-btn:active {
+      transform: translateY(3px);
+    }
+
+    .battle-choice-btn .super-sq-body {
+      padding: 12%;
+    }
+
+    .battle-choice-btn svg {
+      width: 82%;
+      height: 82%;
+    }
+
+    .battle-setup-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2vh;
+      width: 100%;
+      height: 100%;
+    }
+
+    .mode-select-row {
+      display: flex;
+      gap: 2vw;
+      width: 82%;
+    }
+
+    .battle-mode-card-wrap {
+      flex: 1;
+      --frame-border: #0284c7;
+      --frame-bw: 3px;
+      --frame-bg: #f8fafc;
+    }
+
+    .battle-mode-card {
+      padding: 2vh 1.5vw;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2vh;
+    }
+
+    /* ==================== ⑤ 地図あてはめクイズ（明るく清潔感のあるパステル配色） ==================== */
+    #screen-fitquiz {
+      gap: 1.2%;
+    }
+
+    .fit-top-bar-wrap {
+      height: 10%;
+      --frame-border: #38bdf8;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      margin-right: 15vw;
+    }
+
+    .fit-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.6%;
+    }
+
+    .fit-title {
+      font-size: clamp(14px, 1.55vw, 22px);
+      font-weight: 900;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+
+    .fit-timer-box {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      font-size: clamp(14px, 1.55vw, 22px);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .fit-timer-bar-wrap {
+      width: 12vw;
+      height: 1.8vh;
+      background: #e0f2fe;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .fit-timer-bar {
+      height: 100%;
+      background: #0ea5e9;
+      border-radius: 9999px;
+      width: 100%;
+      transition: width 0.1s linear, background 0.3s;
+    }
+
+    .fit-main {
+      flex: 1;
+      display: flex;
+      gap: 1.4%;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .fit-map-board-wrap {
+      flex: 1;
+      --frame-border: #34d399;
+      --frame-bw: 3px;
+      --frame-bg: #fffdf7;
+      min-width: 0;
+    }
+
+    .fit-map-board {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fit-map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 地図内の空らんスロット（クリーンな白ベース・二重枠なし） */
+    .map-drop-slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 15%;
+      aspect-ratio: 1.22 / 1;
+      --frame-border: #0ea5e9;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      transition: transform 0.15s;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.12));
+    }
+
+    .map-drop-slot .super-rect-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4%;
+    }
+
+    .map-drop-slot.hover-over {
+      transform: translate(-50%, -50%) scale(1.1);
+      --frame-bg: #e0f2fe;
+      --frame-border: #0284c7;
+    }
+
+    .map-drop-slot.solved {
+      --frame-border: #16a34a;
+      --frame-bg: #dcfce7;
+    }
+
+    .map-drop-slot.bounce-reject {
+      animation: bounceReject 0.45s ease;
+      --frame-border: #e11d48;
+      --frame-bg: #ffe4e6;
+    }
+
+    .slot-label {
+      font-size: clamp(10px, 1.05vw, 15px);
+      font-weight: 900;
+      color: #0369a1;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .slot-placed-icon {
+      width: 64%;
+      height: 64%;
+    }
+
+    /* 右パネル（5枚が見切れずに必ず収まる設計） */
+    .fit-tray-wrap {
+      width: 21%;
+      flex-shrink: 0;
+      --frame-border: #bae6fd;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      min-height: 0;
+    }
+
+    .fit-tray {
+      padding: 1% 1.2%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .fit-tray-title {
+      font-size: clamp(11px, 1.1vw, 15px);
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .fit-draggable-list {
+      flex: 1;
+      width: 100%;
+      display: grid;
+      grid-template-rows: repeat(5, 1fr);
+      gap: 0.7vh;
+      align-items: center;
+      justify-items: center;
+      min-height: 0;
+      padding-top: 0.5vh;
+    }
+
+    .fit-drag-item {
+      height: 100%;
+      max-height: 10.5vh;
+      aspect-ratio: 1 / 1;
+      --frame-border: #0ea5e9;
+      --frame-bw: 2.5px;
+      --frame-bg: #f0f9ff;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .fit-drag-item:active {
+      cursor: grabbing;
+    }
+
+    .fit-drag-item.used {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .fit-drag-item .super-sq-body {
+      padding: 10%;
+    }
+
+    .fit-drag-item svg {
+      width: 82%;
+      height: 82%;
+      pointer-events: none;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      width: 6.5vw;
+      height: 6.5vw;
+      --frame-border: #0284c7;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      transform: translate(-50%, -50%) scale(1.1);
+      filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.25));
+    }
+
+    .drag-ghost .super-sq-body {
+      padding: 10%;
+    }
+
+    .drag-ghost svg {
+      width: 80%;
+      height: 80%;
+    }
+
+    /* ==================== ⑥ おまかせマップ ==================== */
+    #screen-randommap {
+      gap: 1.2%;
+    }
+
+    .rmap-top-wrap {
+      min-height: 12%;
+      max-height: 16%;
+      --frame-border: #0d9488;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      margin-right: 15vw;
+    }
+
+    .rmap-top {
+      display: flex;
+      align-items: center;
+      gap: 0.9vw;
+      padding: 0.6vh 1.4%;
+    }
+
+    .rmap-title {
+      font-size: clamp(14px, 1.5vw, 22px);
+      font-weight: 900;
+      color: #115e59;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rmap-qa-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.7vw;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .rmap-question-box {
+      flex: 1.6;
+      background: #f0fdfa;
+      border: 2px solid #5eead4;
+      border-radius: 9999px;
+      padding: 0.5vh 1.2vw;
+      font-size: clamp(11px, 1.18vw, 17px);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      min-height: 5.5vh;
+    }
+
+    .rmap-answer-box {
+      flex: 1;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 9999px;
+      padding: 0.5vh 1.1vw;
+      font-size: clamp(11px, 1.18vw, 17px);
+      font-weight: 900;
+      color: #92400e;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 5.5vh;
+    }
+
+    .rmap-btn-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45vh;
+      flex-shrink: 0;
+    }
+
+    .rmap-canvas-wrap {
+      flex: 1;
+      --frame-border: #0d9488;
+      --frame-bw: 3px;
+      --frame-bg: #fffdf7;
+      min-height: 0;
+    }
+
+    .rmap-canvas-inner {
+      overflow: hidden;
+      position: relative;
+    }
+
+    #rmap-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #rmap-svg.hide-labels .rmap-symbol-label { display: none; }
+
+    .rmap-question-box, .rmap-answer-box { cursor: pointer; }
+
+    /* ==================== ⑦ マップをつくろう（統合ツールパネル＆確実なタップ描画） ==================== */
+    #screen-maker {
+      padding: 1.1% 1.3%;
+    }
+
+    .maker-layout {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      gap: 1.1%;
+    }
+
+    .maker-left-wrap {
+      flex: 3.3;
+      --frame-border: #d97706;
+      --frame-bw: 3px;
+      --frame-bg: #fffdf7;
+      min-width: 0;
+    }
+
+    .maker-left {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #maker-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .maker-hint-pill {
+      position: absolute;
+      bottom: 1.5%;
+      left: 1.5%;
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      border-radius: 9999px;
+      padding: 0.4vh 1.1vw;
+      font-size: clamp(10px, 1vw, 14px);
+      font-weight: 900;
+      color: #92400e;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 右側：道路・線路・川・信号・地図記号を1つにまとめた統合パネル */
+    .maker-right-wrap {
+      flex: 1.25;
+      max-width: 28%;
+      --frame-border: #d97706;
+      --frame-bw: 3px;
+      --frame-bg: #ffffff;
+      min-width: 0;
+    }
+
+    .maker-right {
+      padding: 0.8%;
+      padding-top: 4.8vh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65vh;
+    }
+
+    .maker-section-label {
+      font-size: clamp(10px, 0.95vw, 13px);
+      font-weight: 900;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 0.2vh 0.8vw;
+      border-radius: 9999px;
+      align-self: flex-start;
+    }
+
+    /* 道路・線路・川・緑地・消しゴム（カプセル型ボタン） */
+    .maker-terrain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4vh 0.35vw;
+    }
+
+    .maker-terrain-btn {
+      border-radius: 9999px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 0.45vh 0.3vw;
+      font-size: clamp(9px, 0.9vw, 13px);
+      font-weight: 900;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2vw;
+      white-space: nowrap;
+      transition: transform 0.1s, background 0.12s, border-color 0.12s;
+    }
+
+    .maker-terrain-btn:hover {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .maker-terrain-btn.active {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+      transform: scale(1.03);
+    }
+
+    /* 信号機・街パーツ＋主要地図記号の統合グリッド */
+    .maker-unified-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 0.38vh 0.28vw;
+      min-height: 0;
+    }
+
+    .maker-stamp-btn {
+      --frame-border: #cbd5e1;
+      --frame-bw: 2px;
+      --frame-bg: #f8fafc;
+      cursor: pointer;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .maker-stamp-btn:hover {
+      --frame-border: #f59e0b;
+      --frame-bg: #fffbeb;
+    }
+
+    .maker-stamp-btn.active {
+      --frame-border: #d97706;
+      --frame-bg: #fef3c7;
+      transform: scale(1.07);
+    }
+
+    .maker-stamp-btn .super-sq-body {
+      padding: 8%;
+    }
+
+    .maker-stamp-btn svg {
+      width: 86%;
+      height: 86%;
+      pointer-events: none;
+    }
+
+    .maker-footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 0.35vw;
+      padding-top: 0.2vh;
+    }
+
+    /* ==================== ⑧ ほういじしん ==================== */
+    #screen-compass {
+      background: radial-gradient(circle at center, #ffffff 0%, #e0f2fe 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 1%;
+    }
+
+    .compass-stage {
+      height: 94%;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #compass-svg {
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.18));
+    }
+
+    .compass-controls-left {
+      position: absolute;
+      left: 2%;
+      bottom: 2.5%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8vh;
+      max-width: 24%;
+    }
+
+    .compass-info-wrap {
+      --frame-border: #0284c7;
+      --frame-bw: 2.5px;
+      --frame-bg: #ffffff;
+    }
+
+    .compass-info-card {
+      padding: 1.1vh 1.3vw;
+      font-size: clamp(11px, 1.1vw, 15px);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+
+    /* モーダル（クリアけっかなど・単一枠） */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card-wrap {
+      --frame-border: #16a34a;
+      --frame-bw: 4px;
+      --frame-bg: #ffffff;
+      max-width: 72%;
+    }
+
+    .modal-card {
+      padding: 3.2vh 4.2vw;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6vh;
+    }
+
+    .modal-title {
+      font-size: clamp(22px, 2.8vw, 40px);
+      font-weight: 900;
+      color: #15803d;
+    }
+
+    .modal-body {
+      font-size: clamp(15px, 1.7vw, 24px);
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @keyframes bounceReject {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      25% { transform: translate(-62%, -50%) scale(0.92); }
+      55% { transform: translate(-38%, -50%) scale(1.06); }
+      80% { transform: translate(-54%, -50%) scale(0.98); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-stage">
+    <!-- 右上のきょうつうフローティングボタン（カプセル型） -->
+    <div class="floating-controls">
+      <button id="btn-sound" class="capsule-btn" title="こうか音切りかえ">🔇 音OFF</button>
+      <button id="btn-home" class="capsule-btn home-btn" style="display:none;">🏠 ホームへ</button>
+    </div>
+
+    <!-- ==================== ホーム画面 ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="super-rect-frame station-banner-wrap">
+        <div class="super-rect-body station-banner">
+          <div class="station-sub">小学校 社会科 地図学習アプリ</div>
+          <div class="station-line"></div>
+          <h1 class="station-title">地図記号ランド</h1>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#15803d;" onclick="openScreen('panel')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">① パネル</span>
+            <div class="menu-icon">🔍</div>
+            <div class="menu-name">地図記号パネル</div>
+            <div class="menu-desc">記号をタップして大きくひょうじ！<br>右上のマスクで名前かくにん</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#16a34a;" onclick="openScreen('list')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">② まなぶ</span>
+            <div class="menu-icon">📖</div>
+            <div class="menu-name">地図記号いちらん</div>
+            <div class="menu-desc">パネルをタッチして<br>意味やなりたちを調べよう</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#ea580c;" onclick="openScreen('timeattack')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">③ ひとり練習</span>
+            <div class="menu-icon">⏱️</div>
+            <div class="menu-name">タイムアタック</div>
+            <div class="menu-desc">スタートをおして全部消すまでの<br>タイムにちょうせん！</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#0284c7;" onclick="openScreen('battle')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">④ たいせん</span>
+            <div class="menu-icon">⚡</div>
+            <div class="menu-name">早おしバトル</div>
+            <div class="menu-desc">5つの中からすばやくタッチ！<br>CPU＆つうしんたいせん</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#7c3aed;" onclick="openScreen('fitquiz')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">⑤ 30秒クイズ</span>
+            <div class="menu-icon">🗺️</div>
+            <div class="menu-name">地図あてはめ</div>
+            <div class="menu-desc">地図の場所に合う記号を<br>スワイプして入れよう</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#0d9488;" onclick="openScreen('randommap')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">⑥ じゅぎょう用</span>
+            <div class="menu-icon">🏘️</div>
+            <div class="menu-name">おまかせマップ</div>
+            <div class="menu-desc">「工場の東には何がある？」<br>方いを見て考えよう</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#d97706;" onclick="openScreen('maker')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">⑦ さくせい</span>
+            <div class="menu-icon">✏️</div>
+            <div class="menu-name">マップをつくろう</div>
+            <div class="menu-desc">道路や線路をかいて<br>記号やしんごうをおこう！</div>
+          </div>
+        </div>
+
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#e11d48;" onclick="openScreen('compass')">
+          <div class="super-rect-body menu-card">
+            <span class="menu-badge">⑧ どうぐ</span>
+            <div class="menu-icon">🧭</div>
+            <div class="menu-name">ほういじしん</div>
+            <div class="menu-desc">わくをタップで8方いひょうじ！<br>つくえにおくと北を指すよ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ① 地図記号パネル ==================== -->
+    <section id="screen-panel" class="screen">
+      <div class="panel-header">
+        <div class="panel-title">🔍 地図記号パネル</div>
+        <div class="panel-sub">記号をタップすると画面いっぱいに大きくひょうじされます</div>
+      </div>
+      <div class="panel-grid-27" id="panel-grid-27"></div>
+
+      <!-- 全画面表示（バッジなしで最大限に大きく・右上マスク名前トグル） -->
+      <div class="panel-fullscreen-overlay" id="panel-fs-overlay" onclick="handlePanelOverlayTap(event)">
+        <div class="panel-edge-arrow panel-edge-arrow-left" aria-hidden="true">◀</div>
+        <div class="panel-edge-arrow panel-edge-arrow-right" aria-hidden="true">▶</div>
+        <div class="panel-name-mask" id="panel-mask-btn" onclick="event.stopPropagation(); togglePanelMask();">タップして名前を見る</div>
+        <div class="panel-fullscreen-svg" id="panel-fs-svg"></div>
+        <button class="capsule-btn panel-fs-close" onclick="event.stopPropagation(); closePanelFullscreen();">✕ いちらんにもどる</button>
+      </div>
+    </section>
+
+    <!-- ==================== ② 地図記号いちらん ==================== -->
+    <section id="screen-list" class="screen">
+      <div class="list-header-row">
+        <div class="list-header-title">📖 地図記号いちらん</div>
+        <div class="list-header-sub">下のパネルをタッチしよう</div>
+        <button class="capsule-btn" id="btn-list-label-toggle" onclick="toggleListLabels()">🏷️ 文字ひょうじ：OFF</button>
+      </div>
+      <div class="super-rect-frame detail-box-wrap">
+        <div class="super-rect-body detail-box empty-state" id="list-detail-box" onclick="clearListSelection()">
+          <div class="super-sq-frame detail-symbol-frame" id="list-detail-frame" style="display:none;">
+            <div class="super-sq-body" id="list-detail-svg"></div>
+          </div>
+          <div class="detail-info" id="list-detail-info" style="display:none;">
+            <div class="detail-top-row">
+              <span class="detail-cat" id="list-detail-cat"></span>
+              <div class="detail-name" id="list-detail-name"></div>
+            </div>
+            <div class="detail-meaning" id="list-detail-meaning"></div>
+            <div class="detail-origin" id="list-detail-origin"></div>
+          </div>
+        </div>
+      </div>
+      <div class="symbol-grid-27 hide-labels" id="list-grid-27"></div>
+    </section>
+
+    <!-- ==================== ③ 地図記号さがしタイムアタック ==================== -->
+    <section id="screen-timeattack" class="screen">
+      <div class="super-rect-frame ta-top-bar-wrap">
+        <div class="super-rect-body ta-top-bar">
+          <div>
+            <div class="ta-prompt-label">この地図記号をタッチ！</div>
+          </div>
+          <div class="ta-target-word" id="ta-target-word">じゅんび中</div>
+          <div class="ta-stats">
+            <div class="ta-stat-box">
+              <div class="ta-stat-title">のこり</div>
+              <div class="ta-stat-val"><span id="ta-remain">27</span>まい</div>
+            </div>
+            <div class="ta-stat-box">
+              <div class="ta-stat-title">タイム</div>
+              <div class="ta-stat-val" id="ta-timer">0.0秒</div>
+            </div>
+            <button class="capsule-btn" onclick="prepareTimeAttack()">🔄 やり直す</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ta-grid" id="ta-grid"></div>
+
+      <!-- スタートボタン押下で計測開始（100%完全不透明マスク） -->
+      <div class="super-rect-frame ta-start-overlay-wrap" id="ta-start-overlay">
+        <div class="super-rect-body ta-start-overlay">
+          <div style="font-size:clamp(22px,2.8vw,40px); font-weight:900; color:#ea580c;">⏱️ 地図記号さがしタイムアタック</div>
+          <div style="font-size:clamp(14px,1.5vw,22px); font-weight:700; color:#334155;">
+            上に出る言葉と同じ地図記号をタッチしよう！<br>
+            27まい全部消えるまでのタイムをはかります。
+          </div>
+          <button class="capsule-btn orange" style="font-size:clamp(18px,2.2vw,30px); padding:1.4vh 3.8vw;" onclick="startTimeAttackNow()">▶ スタート！</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ④ 地図記号早おしバトル ==================== -->
+    <section id="screen-battle" class="screen">
+      <div class="battle-header">
+        <div class="super-rect-frame battle-scoreboard-wrap">
+          <div class="super-rect-body battle-scoreboard">
+            <div class="player-score" style="color:#0284c7;">
+              <span>あなた</span>
+              <div class="score-dots" id="p1-dots"></div>
+            </div>
+            <div style="font-weight:900; font-size:clamp(14px,1.5vw,22px); color:#475569;">5本先取バトル</div>
+            <div class="player-score" style="color:#e11d48;">
+              <div class="score-dots" id="p2-dots"></div>
+              <span id="p2-label">CPU</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="super-rect-frame battle-arena-wrap">
+        <div class="super-rect-body battle-arena" id="battle-arena"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ⑤ 地図あてはめクイズ（30秒・クリーンなパステル配色） ==================== -->
+    <section id="screen-fitquiz" class="screen">
+      <div class="super-rect-frame fit-top-bar-wrap">
+        <div class="super-rect-body fit-top-bar">
+          <div class="fit-title" id="fit-stage-title">🗺️ 地図あてはめクイズ（ステージ 1 / 4）</div>
+          <div class="fit-timer-box">
+            <span>のこり <span id="fit-time-text">30</span>秒</span>
+            <div class="fit-timer-bar-wrap">
+              <div class="fit-timer-bar" id="fit-timer-bar"></div>
+            </div>
+            <button class="capsule-btn" onclick="startFitQuiz(0)">🔄 さいしょから</button>
+          </div>
+        </div>
+      </div>
+      <div class="fit-main">
+        <div class="super-rect-frame fit-map-board-wrap">
+          <div class="super-rect-body fit-map-board" id="fit-map-board">
+            <svg class="fit-map-svg" id="fit-map-svg" viewBox="0 0 800 500" preserveAspectRatio="none"></svg>
+            <div id="fit-slots-layer"></div>
+          </div>
+        </div>
+        <div class="super-rect-frame fit-tray-wrap">
+          <div class="super-rect-body fit-tray">
+            <div class="fit-tray-title">地図へスワイプ！<br><span style="font-size:0.85em; color:#64748b;">（5つ全部入れよう）</span></div>
+            <div class="fit-draggable-list" id="fit-draggable-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ⑥ おまかせマップ ==================== -->
+    <section id="screen-randommap" class="screen">
+      <div class="super-rect-frame rmap-top-wrap">
+        <div class="super-rect-body rmap-top">
+          <div class="rmap-title">🏘️ おまかせマップ</div>
+          <div class="rmap-qa-area">
+            <div class="rmap-question-box" id="rmap-question" role="button" tabindex="0" onclick="showRandomQuestion()">💡 しつ問をひょうじ</div>
+            <div class="rmap-answer-box" id="rmap-answer" role="button" tabindex="0" onclick="revealRandomAnswer()">👀 こたえ</div>
+          </div>
+          <div class="rmap-btn-col">
+            <button class="capsule-btn" id="btn-rmap-label-toggle" style="padding:0.35vh 0.75vw; font-size:clamp(10px,1vw,13px);" onclick="toggleRandomMapLabels()">🏷️ 文字ひょうじ：OFF</button>
+            <button class="capsule-btn" style="padding:0.35vh 0.75vw; font-size:clamp(10px,1vw,13px);" onclick="generateRandomMap()">🎲 マップ変更</button>
+          </div>
+        </div>
+      </div>
+      <div class="super-rect-frame rmap-canvas-wrap">
+        <div class="super-rect-body rmap-canvas-inner">
+          <svg id="rmap-svg" viewBox="0 0 1200 600" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ⑦ マップをつくろう（左：広々キャンバス、右：統合パネル） ==================== -->
+    <section id="screen-maker" class="screen">
+      <div class="maker-layout">
+        <!-- 左 スペース -->
+        <div class="super-rect-frame maker-left-wrap">
+          <div class="super-rect-body maker-left">
+            <canvas id="maker-canvas"></canvas>
+            <div class="maker-hint-pill" id="maker-hint">🛣️ 道路をせんたく中：左の地図をなぞってかこう！</div>
+          </div>
+        </div>
+
+        <!-- 右 統合パネル（道路・線路・川・緑地・信号・地図記号をすべて1画面に配置） -->
+        <div class="super-rect-frame maker-right-wrap">
+          <div class="super-rect-body maker-right">
+            <div class="maker-section-label">✏️ 道・線路・川・みどり</div>
+            <div class="maker-terrain-grid" id="maker-terrain-grid">
+              <button class="maker-terrain-btn active" onclick="selectMakerTerrain('road', '道路', this)">🛣️ 道路</button>
+              <button class="maker-terrain-btn" onclick="selectMakerTerrain('rail', '線路', this)">🚃 線路</button>
+              <button class="maker-terrain-btn" onclick="selectMakerTerrain('river', '川', this)">🌊 川</button>
+              <button class="maker-terrain-btn" onclick="selectMakerTerrain('green', '緑地', this)">🌿 緑地</button>
+              <button class="maker-terrain-btn" onclick="selectMakerTerrain('eraser', '消しゴム', this)">🧽 消す</button>
+            </div>
+
+            <div class="maker-section-label">🚦 しんごう・地図記号（タップでおく）</div>
+            <div class="maker-unified-grid" id="maker-unified-grid"></div>
+
+            <div class="maker-footer-actions">
+              <button class="capsule-btn" style="padding:0.4vh 0.4vw; font-size:clamp(9px,0.9vw,13px);" onclick="makerUndo()">↩️ もどる</button>
+              <button class="capsule-btn" style="padding:0.4vh 0.4vw; font-size:clamp(9px,0.9vw,13px);" onclick="makerClear()">🗑️ 全消去</button>
+              <button class="capsule-btn primary" style="padding:0.4vh 0.5vw; font-size:clamp(9px,0.9vw,13px);" onclick="makerSaveImage()">💾 ほぞん</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ⑧ ほういじしん ==================== -->
+    <section id="screen-compass" class="screen">
+      <div class="compass-stage">
+        <svg id="compass-svg" viewBox="0 0 600 600" onclick="toggleCompass8Dir()">
+          <circle cx="300" cy="300" r="288" fill="#1e293b" stroke="#0284c7" stroke-width="8" />
+          <circle cx="300" cy="300" r="236" fill="#f8fafc" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="300" cy="300" r="226" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 6" />
+          <g id="compass-marks"></g>
+          <g id="compass-needle" transform="rotate(0 300 300)">
+            <polygon points="300,82 324,300 276,300" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+            <polygon points="300,518 324,300 276,300" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+            <circle cx="300" cy="300" r="22" fill="#334155" stroke="#ffffff" stroke-width="4" />
+            <circle cx="300" cy="300" r="7" fill="#f8fafc" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="compass-controls-left">
+        <div class="super-rect-frame compass-info-wrap">
+          <div class="super-rect-body compass-info-card">
+            <div style="color:#0284c7; font-weight:900; margin-bottom:0.3vh;">🧭 使い方</div>
+            ・まわりの黒い<strong>わく</strong>をタップすると<strong>「4方い」⇔「8方い」</strong>が切りかわります。<br>
+            ・センサーつきのタブレットをつくえにおくと赤いはりが北を指します。
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5vw; flex-wrap:wrap;">
+          <button class="capsule-btn" onclick="toggleCompass8Dir()">🔄 方い切りかえ (<span id="compass-dir-label">8方い</span>)</button>
+          <button class="capsule-btn blue" id="btn-compass-sensor" onclick="enableCompassSensor()">📡 センサーON</button>
+        </div>
+        <div id="compass-status" style="font-size:clamp(10px,1vw,14px); font-weight:700; color:#475569;">
+          げんざい：手動モード（ドラッグではりを回せます）
+        </div>
+      </div>
+    </section>
+
+    <!-- けっかモーダル（単一枠） -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="super-rect-frame modal-card-wrap">
+        <div class="super-rect-body modal-card">
+          <div class="modal-title" id="modal-title">クリア！</div>
+          <div class="modal-body" id="modal-body">きろく：15.2秒</div>
+          <div style="display:flex; gap:1vw;">
+            <button class="capsule-btn primary" id="modal-retry-btn">もういちど</button>
+            <button class="capsule-btn home-btn" onclick="closeModal(); openScreen('home');">🏠 ホームへ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       国土地理院 27しゅるいの日本の地図記号データ（忠実SVG）
+       ===================================================================== */
+    const MAP_SYMBOLS = [
+      {
+        id: 'city_hall',
+        name: '市役所・とくべつ区役所',
+        shortName: '市役所',
+        category: '役所',
+        meaning: '市や東京23区の役所がある場所を表します。',
+        origin: '昔の役所の丸いいんかん（はんこ）の形から作られたといわれています。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="none" stroke="#111" stroke-width="6.5"/><circle cx="50" cy="50" r="24" fill="none" stroke="#111" stroke-width="5.5"/></svg>`
+      },
+      {
+        id: 'town_office',
+        name: '町村役場',
+        shortName: '町村役場',
+        category: '役所',
+        meaning: '町や村の役場がある場所を表します。',
+        origin: '市役所（二重丸）とくべつするため、一重の丸になっています。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="37" fill="none" stroke="#111" stroke-width="6.5"/></svg>`
+      },
+      {
+        id: 'school',
+        name: '小・中学校',
+        shortName: '小・中学校',
+        category: '学校',
+        meaning: '小学校や中学校、ぎむ教育学校を表します。',
+        origin: 'めいじ時代に「もんぶしょう」の「文」の文字を使って表したことが始まりです。',
+        svg: `<svg viewBox="0 0 100 100"><line x1="50" y1="15" x2="50" y2="33" stroke="#111" stroke-width="8"/><line x1="16" y1="33" x2="84" y2="33" stroke="#111" stroke-width="8"/><line x1="68" y1="33" x2="24" y2="83" stroke="#111" stroke-width="8"/><line x1="32" y1="33" x2="76" y2="83" stroke="#111" stroke-width="8"/></svg>`
+      },
+      {
+        id: 'high_school',
+        name: '高等学校',
+        shortName: '高等学校',
+        category: '学校',
+        meaning: '高等学校や中等教育学校を表します。',
+        origin: '小・中学校の「文」の記号とくべつするために、丸でかこんでいます。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#111" stroke-width="7"/><line x1="50" y1="13" x2="50" y2="35" stroke="#111" stroke-width="7"/><line x1="15" y1="35" x2="85" y2="35" stroke="#111" stroke-width="7"/><line x1="66" y1="35" x2="26" y2="79" stroke="#111" stroke-width="7"/><line x1="34" y1="35" x2="74" y2="79" stroke="#111" stroke-width="7"/></svg>`
+      },
+      {
+        id: 'post_office',
+        name: 'ゆうびん局',
+        shortName: 'ゆうびん局',
+        category: 'こうきょうしせつ',
+        meaning: '手紙や荷物を送ったりちょ金をしたりするゆうびん局を表します。',
+        origin: '昔のゆうびんをあつかっていた「ていしんしょう」の「テ」を丸でかこんだ記号です。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#111" stroke-width="7"/><line x1="21" y1="31" x2="79" y2="31" stroke="#111" stroke-width="7"/><line x1="13" y1="48" x2="87" y2="48" stroke="#111" stroke-width="7"/><line x1="50" y1="48" x2="50" y2="88" stroke="#111" stroke-width="7"/></svg>`
+      },
+      {
+        id: 'police_station',
+        name: 'けいさつしょ',
+        shortName: 'けいさつしょ',
+        category: '安全',
+        meaning: 'ちいきの安全を守るけいさつしょを表します。',
+        origin: 'けいさつかんが持つけいぼうを2本こうささせた形を丸でかこんでいます。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#111" stroke-width="7"/><line x1="23" y1="23" x2="77" y2="77" stroke="#111" stroke-width="7"/><line x1="77" y1="23" x2="23" y2="77" stroke="#111" stroke-width="7"/></svg>`
+      },
+      {
+        id: 'koban',
+        name: '交番',
+        shortName: '交番',
+        category: '安全',
+        meaning: '町の中にある交番やちゅうざい所を表します。',
+        origin: 'けいさつしょの記号から外の丸をとって、こうさしたけいぼうを表しています。',
+        svg: `<svg viewBox="0 0 100 100"><line x1="28" y1="16" x2="72" y2="84" stroke="#111" stroke-width="7.5"/><line x1="72" y1="16" x2="28" y2="84" stroke="#111" stroke-width="7.5"/></svg>`
+      },
+      {
+        id: 'fire_station',
+        name: 'しょうぼうしょ',
+        shortName: 'しょうぼうしょ',
+        category: '安全',
+        meaning: '火事を消したりきゅう急車が出動したりするしょうぼうしょを表します。',
+        origin: 'えど時代の火消しが使っていた道具「さすまた」の形から作られました。',
+        svg: `<svg viewBox="0 0 100 100"><path d="M27 16 V32 A23 23 0 0 0 73 32 V16" fill="none" stroke="#111" stroke-width="7.5"/><line x1="50" y1="55" x2="50" y2="86" stroke="#111" stroke-width="7.5"/></svg>`
+      },
+      {
+        id: 'hospital',
+        name: '病院',
+        shortName: '病院',
+        category: 'ふくし・いりょう',
+        meaning: '入院できるせつびがある大きな病院を表します。',
+        origin: '昔のえいせいたいが身につけていたたて（ホームベース形）の中に十字を入れた記号です。',
+        svg: `<svg viewBox="0 0 100 100"><polygon points="24,18 76,18 76,62 50,84 24,62" fill="none" stroke="#111" stroke-width="6.5" stroke-linejoin="miter"/><line x1="50" y1="29" x2="50" y2="67" stroke="#111" stroke-width="6.5"/><line x1="33" y1="48" x2="67" y2="48" stroke="#111" stroke-width="6.5"/></svg>`
+      },
+      {
+        id: 'library',
+        name: '図書館',
+        shortName: '図書館',
+        category: '文化しせつ',
+        meaning: 'たくさんの本を読んだりかりたりできる図書館を表します。',
+        origin: '本を開いた形を上から見た様子をずあん化して作られました。',
+        svg: `<svg viewBox="0 0 100 100"><path d="M16 32 Q31 24 46 31 Q62 18 78 21 L86 68 Q68 64 54 76 Q37 68 22 77 Z" fill="none" stroke="#111" stroke-width="6.5" stroke-linejoin="round"/><line x1="46" y1="31" x2="54" y2="76" stroke="#111" stroke-width="6"/></svg>`
+      },
+      {
+        id: 'museum',
+        name: 'はくぶつ館',
+        shortName: 'はくぶつ館',
+        category: '文化しせつ',
+        meaning: 'れきしや科学などのしりょうをてんじするはくぶつ館やびじゅつ館を表します。',
+        origin: '三角形の屋根と柱がならぶ、ギリシャしんでんのようなたて物の形を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><polygon points="50,18 22,35 78,35" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="miter"/><line x1="20" y1="43" x2="80" y2="43" stroke="#111" stroke-width="6"/><line x1="14" y1="80" x2="86" y2="80" stroke="#111" stroke-width="6.5"/><line x1="26" y1="43" x2="26" y2="80" stroke="#111" stroke-width="6"/><line x1="42" y1="43" x2="42" y2="80" stroke="#111" stroke-width="6"/><line x1="58" y1="43" x2="58" y2="80" stroke="#111" stroke-width="6"/><line x1="74" y1="43" x2="74" y2="80" stroke="#111" stroke-width="6"/></svg>`
+      },
+      {
+        id: 'nursing_home',
+        name: 'ろう人ホーム',
+        shortName: 'ろう人ホーム',
+        category: 'ふくし・いりょう',
+        meaning: 'お年よりがくらしたりデイサービスを受けたりするしせつを表します。',
+        origin: '家の屋根の形の中に、お年よりが使う「つえ」を組み合わせています。',
+        svg: `<svg viewBox="0 0 100 100"><polyline points="16,44 50,18 84,44" fill="none" stroke="#111" stroke-width="6.5" stroke-linejoin="miter"/><polyline points="24,38 24,80 76,80 76,38" fill="none" stroke="#111" stroke-width="6.5"/><line x1="14" y1="80" x2="86" y2="80" stroke="#111" stroke-width="6.5"/><path d="M56 80 V51 A8 8 0 0 0 40 51" fill="none" stroke="#111" stroke-width="6.5"/></svg>`
+      },
+      {
+        id: 'factory',
+        name: '工場',
+        shortName: '工場',
+        category: 'さん業',
+        meaning: 'せい品をつくる工場や作業場を表します。',
+        origin: '工場のきかいを動かす「歯車（はぐるま）」の形から作られました。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="none" stroke="#111" stroke-width="7.5"/><line x1="50" y1="13" x2="50" y2="28" stroke="#111" stroke-width="7.5"/><line x1="50" y1="72" x2="50" y2="87" stroke="#111" stroke-width="7.5"/><line x1="13" y1="50" x2="28" y2="50" stroke="#111" stroke-width="7.5"/><line x1="72" y1="50" x2="87" y2="50" stroke="#111" stroke-width="7.5"/><line x1="24" y1="24" x2="34" y2="34" stroke="#111" stroke-width="7.5"/><line x1="66" y1="66" x2="76" y2="76" stroke="#111" stroke-width="7.5"/><line x1="76" y1="24" x2="66" y2="34" stroke="#111" stroke-width="7.5"/><line x1="34" y1="66" x2="24" y2="76" stroke="#111" stroke-width="7.5"/></svg>`
+      },
+      {
+        id: 'power_plant',
+        name: '発電所等',
+        shortName: '発電所',
+        category: 'さん業',
+        meaning: '電気をつくる発電所やへんでん所を表します。',
+        origin: '工場の歯車の記号から、電気が送電線へつながる線を出した形です。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="19" fill="none" stroke="#111" stroke-width="7"/><line x1="50" y1="15" x2="50" y2="31" stroke="#111" stroke-width="7"/><line x1="50" y1="69" x2="50" y2="85" stroke="#111" stroke-width="7"/><line x1="26" y1="26" x2="36" y2="36" stroke="#111" stroke-width="7"/><line x1="64" y1="64" x2="74" y2="74" stroke="#111" stroke-width="7"/><line x1="74" y1="26" x2="64" y2="36" stroke="#111" stroke-width="7"/><line x1="36" y1="64" x2="26" y2="74" stroke="#111" stroke-width="7"/><polyline points="31,50 13,50 13,82" fill="none" stroke="#111" stroke-width="7"/><polyline points="69,50 87,50 87,18" fill="none" stroke="#111" stroke-width="7"/></svg>`
+      },
+      {
+        id: 'shrine',
+        name: '神社',
+        shortName: '神社',
+        category: 'れきし・しゅう教',
+        meaning: 'ちいきのお祭りなどが行われる神社を表します。',
+        origin: '神社の入り口に立っている「とりい」の形から作られました。',
+        svg: `<svg viewBox="0 0 100 100"><line x1="16" y1="22" x2="84" y2="22" stroke="#111" stroke-width="8"/><line x1="23" y1="40" x2="77" y2="40" stroke="#111" stroke-width="7"/><line x1="33" y1="22" x2="33" y2="84" stroke="#111" stroke-width="7.5"/><line x1="67" y1="22" x2="67" y2="84" stroke="#111" stroke-width="7.5"/></svg>`
+      },
+      {
+        id: 'temple',
+        name: '寺院',
+        shortName: '寺院',
+        category: 'れきし・しゅう教',
+        meaning: 'お寺がある場所を表します。',
+        origin: 'ぶっ教でめでたいしるしとされる「まんじ」を記号にしています。',
+        svg: `<svg viewBox="0 0 100 100"><polyline points="22,20 50,20 50,80 78,80" fill="none" stroke="#111" stroke-width="7.5" stroke-linejoin="miter"/><polyline points="80,22 80,50 20,50 20,78" fill="none" stroke="#111" stroke-width="7.5" stroke-linejoin="miter"/></svg>`
+      },
+      {
+        id: 'castle_ruins',
+        name: 'しろあと',
+        shortName: 'しろあと',
+        category: 'れきし・しゅう教',
+        meaning: '昔おしろがあった場所（しろあと）を表します。',
+        origin: '国土地理院の記号で、おしろのいしがきやおほりを上から見た凹型（おうがた）を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><polygon points="36,22 64,22 64,36 78,36 78,78 22,78 22,36 36,36" fill="none" stroke="#111" stroke-width="7" stroke-linejoin="miter"/></svg>`
+      },
+      {
+        id: 'historic_site',
+        name: 'しせき・名勝・てんねんきねん物',
+        shortName: 'しせき・名勝',
+        category: 'れきし・しゅう教',
+        meaning: '国が指定した大切なしせき、けしきのよい名勝、きちょうな動植物などを表します。',
+        origin: 'きねんひなどを表す3つの点を三角形にならべた記号です。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="28" r="10.5" fill="#111"/><circle cx="26" cy="68" r="10.5" fill="#111"/><circle cx="74" cy="68" r="10.5" fill="#111"/></svg>`
+      },
+      {
+        id: 'disaster_monument',
+        name: 'しぜんさいがいでんしょうひ',
+        shortName: 'さいがいでんしょうひ',
+        category: 'れきし・安全',
+        meaning: 'かこのつ波や水がいなどのさいがいのきょうくんをつたえるせきひを表します。',
+        origin: '2019年に新しくついかされた記号で、せきひの形を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><path d="M35 80 V32 A15 15 0 0 1 65 32 V80" fill="none" stroke="#111" stroke-width="7.5"/><path d="M46 80 V34 A4 4 0 0 1 54 34 V80" fill="none" stroke="#111" stroke-width="4.5"/><line x1="24" y1="80" x2="76" y2="80" stroke="#111" stroke-width="8"/></svg>`
+      },
+      {
+        id: 'onsen',
+        name: 'おんせん',
+        shortName: 'おんせん',
+        category: 'かん光・交通',
+        meaning: 'おんせんがわき出ている場所やおんせんしせつを表します。',
+        origin: 'お湯の入った湯つぼから、3本の湯気が立ちのぼる様子を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><path d="M24 62 C12 73 28 84 50 84 C72 84 88 73 76 62" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round"/><path d="M32 58 Q25 46 32 36 Q39 26 32 18" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round"/><path d="M50 58 Q43 45 50 34 Q57 23 50 14" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round"/><path d="M68 58 Q61 46 68 36 Q75 26 68 18" fill="none" stroke="#111" stroke-width="6.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'lighthouse',
+        name: 'とう台',
+        shortName: 'とう台',
+        category: 'かん光・交通',
+        meaning: '海をこう行する船に場所を知らせるとう台を表します。',
+        origin: '中心の小さな丸いとう台から、八方に光線が放たれている様子を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="none" stroke="#111" stroke-width="6.5"/><circle cx="50" cy="50" r="7.5" fill="#111"/><line x1="50" y1="11" x2="50" y2="28" stroke="#111" stroke-width="6.5"/><line x1="50" y1="72" x2="50" y2="89" stroke="#111" stroke-width="6.5"/><line x1="11" y1="50" x2="28" y2="50" stroke="#111" stroke-width="6.5"/><line x1="72" y1="50" x2="89" y2="50" stroke="#111" stroke-width="6.5"/><line x1="22" y1="22" x2="34" y2="34" stroke="#111" stroke-width="6.5"/><line x1="66" y1="66" x2="78" y2="78" stroke="#111" stroke-width="6.5"/><line x1="78" y1="22" x2="66" y2="34" stroke="#111" stroke-width="6.5"/><line x1="34" y1="66" x2="22" y2="78" stroke="#111" stroke-width="6.5"/></svg>`
+      },
+      {
+        id: 'port',
+        name: 'こうわん・じゅうよう港',
+        shortName: 'こうわん',
+        category: 'かん光・交通',
+        meaning: '大きな船が出入りするじゅうような港を表します。',
+        origin: '船を海にとめておく「いかり」の形から作られました。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="20" r="9.5" fill="none" stroke="#111" stroke-width="6.5"/><line x1="50" y1="29.5" x2="50" y2="82" stroke="#111" stroke-width="6.5"/><line x1="32" y1="43" x2="68" y2="43" stroke="#111" stroke-width="6.5"/><path d="M18 62 C26 78 38 82 50 82 C62 82 74 78 82 62" fill="none" stroke="#111" stroke-width="6.5"/><polyline points="14,71 18,61 28,65" fill="none" stroke="#111" stroke-width="6"/><polyline points="72,65 82,61 86,71" fill="none" stroke="#111" stroke-width="6"/></svg>`
+      },
+      {
+        id: 'airport',
+        name: '空港',
+        shortName: '空港',
+        category: 'かん光・交通',
+        meaning: 'ひこうきがとび立ったりちゃくりくしたりする空港を表します。',
+        origin: 'ひこうきの形をそのままわかりやすく記号にしています。',
+        svg: `<svg viewBox="0 0 100 100"><path d="M50 14 L56 40 L84 54 L84 62 L56 54 L55 74 L68 82 L68 88 L50 83 L32 88 L32 82 L45 74 L44 54 L16 62 L16 54 L44 40 Z" fill="#111"/></svg>`
+      },
+      {
+        id: 'rice_field',
+        name: '田',
+        shortName: '田',
+        category: '土地り用',
+        meaning: 'お米を育てる水田（たんぼ）を表します。',
+        origin: 'いねをかり取ったあとの切りかぶがならんでいる様子を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><line x1="38" y1="28" x2="38" y2="72" stroke="#111" stroke-width="8"/><line x1="62" y1="28" x2="62" y2="72" stroke="#111" stroke-width="8"/></svg>`
+      },
+      {
+        id: 'farm_field',
+        name: '畑',
+        shortName: '畑',
+        category: '土地り用',
+        meaning: 'やさいや麦などを育てる畑やぼく草地を表します。',
+        origin: 'たねからめが出た「二葉（ふたば）」の形から作られました。',
+        svg: `<svg viewBox="0 0 100 100"><polyline points="22,36 50,68 78,36" fill="none" stroke="#111" stroke-width="8" stroke-linejoin="miter"/></svg>`
+      },
+      {
+        id: 'orchard',
+        name: 'かじゅ園',
+        shortName: 'かじゅ園',
+        category: '土地り用',
+        meaning: 'りんご・みかん・ぶどうなどのくだ物を育てるかじゅ園を表します。',
+        origin: 'りんごなどのくだ物の丸い実と、上のへたの形を表しています。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="21" fill="none" stroke="#111" stroke-width="7.5"/><line x1="50" y1="21" x2="50" y2="35" stroke="#111" stroke-width="7.5"/></svg>`
+      },
+      {
+        id: 'tea_field',
+        name: '茶畑',
+        shortName: '茶畑',
+        category: '土地り用',
+        meaning: 'お茶の葉を育てる茶畑を表します。',
+        origin: 'お茶の実をわ切りにしたときの3つのたねの形から作られました。',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="34" r="7.5" fill="#111"/><circle cx="32" cy="64" r="7.5" fill="#111"/><circle cx="68" cy="64" r="7.5" fill="#111"/></svg>`
+      }
+    ];
+
+    /* =====================================================================
+       こうか音（Web Audio API）
+       ===================================================================== */
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'tap') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.09);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.22);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === 'fanfare') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(freq, now + i * 0.1);
+          g.gain.setValueAtTime(0.18, now + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+          o.start(now + i * 0.1);
+          o.stop(now + i * 0.1 + 0.35);
+        });
+      }
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 音ON' : '🔇 音OFF';
+      if (soundEnabled) playTone('tap');
+    });
+
+    /* =====================================================================
+       画面うつりかわり
+       ===================================================================== */
+    let currentScreen = 'home';
+
+    function openScreen(name) {
+      playTone('tap');
+      cleanupTimers();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('btn-home').style.display = name === 'home' ? 'none' : 'inline-flex';
+      currentScreen = name;
+
+      if (name === 'panel') initPanelScreen();
+      if (name === 'list') initListScreen();
+      if (name === 'timeattack') prepareTimeAttack();
+      if (name === 'battle') initBattleSetup();
+      if (name === 'fitquiz') startFitQuiz(0);
+      if (name === 'randommap') generateRandomMap();
+      if (name === 'maker') initMaker();
+      if (name === 'compass') initCompass();
+    }
+
+    document.getElementById('btn-home').addEventListener('click', () => openScreen('home'));
+
+    function cleanupTimers() {
+      if (taInterval) { clearInterval(taInterval); taInterval = null; }
+      if (fitInterval) { clearInterval(fitInterval); fitInterval = null; }
+      if (cpuTimeout) { clearTimeout(cpuTimeout); cpuTimeout = null; }
+    }
+
+    function showModal(title, body, onRetry) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = body;
+      const retryBtn = document.getElementById('modal-retry-btn');
+      retryBtn.onclick = () => {
+        closeModal();
+        if (onRetry) onRetry();
+      };
+      document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =====================================================================
+       ① 地図記号パネル（記号のみ一覧 → タップで全画面最大表示＆右上マスク名前トグル）
+       ===================================================================== */
+    let panelCurrentSym = null;
+    let panelMaskRevealed = false;
+
+    function initPanelScreen() {
+      const grid = document.getElementById('panel-grid-27');
+      grid.innerHTML = '';
+      MAP_SYMBOLS.forEach(sym => {
+        const tile = document.createElement('div');
+        tile.className = 'super-sq-frame panel-tile';
+        tile.innerHTML = `<div class="super-sq-body">${sym.svg}</div>`;
+        tile.onclick = () => {
+          playTone('tap');
+          openPanelFullscreen(sym);
+        };
+        grid.appendChild(tile);
+      });
+      closePanelFullscreen();
+    }
+
+    function openPanelFullscreen(sym) {
+      panelCurrentSym = sym;
+      panelMaskRevealed = false;
+      document.getElementById('panel-fs-svg').innerHTML = sym.svg;
+      const maskBtn = document.getElementById('panel-mask-btn');
+      maskBtn.classList.remove('revealed');
+      maskBtn.textContent = 'タップして名前を見る';
+      document.getElementById('panel-fs-overlay').classList.add('active');
+    }
+
+    function handlePanelOverlayTap(event) {
+      const overlay = event.currentTarget;
+      const rect = overlay.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      if (x >= 0.88) {
+        stepPanelSymbol(1);
+      } else if (x <= 0.12) {
+        stepPanelSymbol(-1);
+      } else {
+        closePanelFullscreen();
+      }
+    }
+
+    function stepPanelSymbol(direction) {
+      if (!panelCurrentSym) return;
+      const currentIdx = MAP_SYMBOLS.indexOf(panelCurrentSym);
+      const nextIdx = (currentIdx + direction + MAP_SYMBOLS.length) % MAP_SYMBOLS.length;
+      playTone("tap");
+      openPanelFullscreen(MAP_SYMBOLS[nextIdx]);
+    }
+
+    function togglePanelMask() {
+      if (!panelCurrentSym) return;
+      playTone('correct');
+      panelMaskRevealed = !panelMaskRevealed;
+      const maskBtn = document.getElementById('panel-mask-btn');
+      if (panelMaskRevealed) {
+        maskBtn.classList.add('revealed');
+        maskBtn.textContent = panelCurrentSym.name;
+      } else {
+        maskBtn.classList.remove('revealed');
+        maskBtn.textContent = 'タップして名前を見る';
+      }
+    }
+
+    function closePanelFullscreen() {
+      document.getElementById('panel-fs-overlay').classList.remove('active');
+    }
+
+    /* =====================================================================
+       ② 地図記号いちらん（文字ひょうじ初期OFF・開いた時は無地状態）
+       ===================================================================== */
+    let selectedSymbolIdx = null;
+    let listShowLabels = false;
+
+    function initListScreen() {
+      selectedSymbolIdx = null;
+      listShowLabels = false;
+      document.getElementById('btn-list-label-toggle').textContent = '🏷️ 文字ひょうじ：OFF';
+
+      const grid = document.getElementById('list-grid-27');
+      grid.innerHTML = '';
+      grid.classList.add('hide-labels');
+
+      MAP_SYMBOLS.forEach((sym, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'super-sq-frame list-tile';
+        tile.innerHTML = `
+          <div class="super-sq-body">
+            ${sym.svg}
+            <div class="symbol-card-name">${sym.shortName}</div>
+          </div>
+        `;
+        tile.onclick = () => {
+          playTone('tap');
+          selectListSymbol(idx);
+        };
+        grid.appendChild(tile);
+      });
+
+      // 初期状態は何も選ばれていない無地の状態にする
+      clearListSelection();
+    }
+
+    function clearListSelection() {
+      selectedSymbolIdx = null;
+      const box = document.getElementById('list-detail-box');
+      box.classList.add('empty-state');
+      document.getElementById('list-detail-frame').style.display = 'none';
+      document.getElementById('list-detail-info').style.display = 'none';
+      document.querySelectorAll('#list-grid-27 .list-tile').forEach(w => w.classList.remove('selected'));
+    }
+
+    function toggleListLabels() {
+      playTone('tap');
+      listShowLabels = !listShowLabels;
+      document.getElementById('btn-list-label-toggle').textContent = `🏷️ 文字ひょうじ：${listShowLabels ? 'ON' : 'OFF'}`;
+      document.getElementById('list-grid-27').classList.toggle('hide-labels', !listShowLabels);
+    }
+
+    function selectListSymbol(idx) {
+      selectedSymbolIdx = idx;
+      const sym = MAP_SYMBOLS[idx];
+      const box = document.getElementById('list-detail-box');
+      box.classList.remove('empty-state');
+      document.getElementById('list-detail-frame').style.display = 'flex';
+      document.getElementById('list-detail-info').style.display = 'flex';
+
+      document.getElementById('list-detail-svg').innerHTML = sym.svg;
+      document.getElementById('list-detail-cat').textContent = sym.category;
+      document.getElementById('list-detail-name').textContent = sym.name;
+      document.getElementById('list-detail-meaning').textContent = sym.meaning;
+      document.getElementById('list-detail-origin').textContent = '💡 なりたち：' + sym.origin;
+
+      const tiles = document.querySelectorAll('#list-grid-27 .list-tile');
+      tiles.forEach((w, i) => w.classList.toggle('selected', i === idx));
+    }
+
+    /* =====================================================================
+       ③ 地図記号さがしタイムアタック（100%完全不透明マスク）
+       ===================================================================== */
+    let taQueue = [];
+    let taCurrentTarget = null;
+    let taStartTime = 0;
+    let taInterval = null;
+    let taClearedCount = 0;
+    let taIsRunning = false;
+
+    function prepareTimeAttack() {
+      cleanupTimers();
+      taIsRunning = false;
+      taCurrentTarget = null;
+      taClearedCount = 0;
+
+      document.getElementById('ta-target-word').textContent = 'じゅんび中';
+      document.getElementById('ta-remain').textContent = '27';
+      document.getElementById('ta-timer').textContent = '0.0秒';
+      document.getElementById('ta-start-overlay').classList.remove('hidden');
+
+      const boardSymbols = shuffle(MAP_SYMBOLS);
+      const grid = document.getElementById('ta-grid');
+      grid.innerHTML = '';
+      boardSymbols.forEach(sym => {
+        const tile = document.createElement('div');
+        tile.className = 'super-sq-frame ta-tile';
+        tile.dataset.id = sym.id;
+        tile.innerHTML = `<div class="super-sq-body">${sym.svg}</div>`;
+        tile.onclick = () => handleTaTap(sym, tile);
+        grid.appendChild(tile);
+      });
+    }
+
+    function startTimeAttackNow() {
+      playTone('tap');
+      document.getElementById('ta-start-overlay').classList.add('hidden');
+      taQueue = shuffle(MAP_SYMBOLS);
+      taClearedCount = 0;
+      taCurrentTarget = taQueue.pop();
+      taIsRunning = true;
+
+      document.getElementById('ta-target-word').textContent = taCurrentTarget.shortName;
+      document.getElementById('ta-remain').textContent = '27';
+      document.getElementById('ta-timer').textContent = '0.0秒';
+
+      taStartTime = performance.now();
+      taInterval = setInterval(() => {
+        const sec = ((performance.now() - taStartTime) / 1000).toFixed(1);
+        document.getElementById('ta-timer').textContent = sec + '秒';
+      }, 100);
+    }
+
+    function handleTaTap(sym, el) {
+      if (!taIsRunning || !taCurrentTarget || el.classList.contains('cleared')) return;
+      if (sym.id === taCurrentTarget.id) {
+        playTone('correct');
+        el.classList.add('cleared');
+        taClearedCount++;
+        const remain = 27 - taClearedCount;
+        document.getElementById('ta-remain').textContent = remain;
+
+        if (remain === 0) {
+          taIsRunning = false;
+          clearInterval(taInterval);
+          taInterval = null;
+          const finalSec = ((performance.now() - taStartTime) / 1000).toFixed(2);
+          document.getElementById('ta-timer').textContent = finalSec + '秒';
+          playTone('fanfare');
+          const bestKey = 'map_ta_best';
+          const prevBest = parseFloat(localStorage.getItem(bestKey) || '9999');
+          let bestMsg = '';
+          if (parseFloat(finalSec) < prevBest) {
+            localStorage.setItem(bestKey, finalSec);
+            bestMsg = '<br>🎉 じこベストこうしん！';
+          } else if (prevBest < 9999) {
+            bestMsg = `<br>じこベスト：${prevBest.toFixed(2)}秒`;
+          }
+          showModal('🎊 27まい全クリ！', `クリアタイム：<strong>${finalSec}秒</strong>${bestMsg}`, prepareTimeAttack);
+        } else {
+          taCurrentTarget = taQueue.pop();
+          document.getElementById('ta-target-word').textContent = taCurrentTarget.shortName;
+        }
+      } else {
+        playTone('wrong');
+        el.classList.remove('wrong-shake');
+        void el.offsetWidth;
+        el.classList.add('wrong-shake');
+      }
+    }
+
+    /* =====================================================================
+       ④ 地図記号早おしバトル（CPUたいせん ＆ つうしんたいせん）
+       ===================================================================== */
+    let battleMode = 'cpu';
+    let cpuSpeedMs = 1500;
+    let p1Score = 0;
+    let p2Score = 0;
+    let battleTarget = null;
+    let battleChoices = [];
+    let battleLocked = false;
+    let cpuTimeout = null;
+    let bcChannel = null;
+    let roomCode = '';
+    let isHost = false;
+
+    function updateBattleScoreUI() {
+      const p1Dots = document.getElementById('p1-dots');
+      const p2Dots = document.getElementById('p2-dots');
+      if (!p1Dots || !p2Dots) return;
+      p1Dots.innerHTML = '';
+      p2Dots.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const d1 = document.createElement('div');
+        d1.className = 'score-dot' + (i < p1Score ? ' p1-on' : '');
+        p1Dots.appendChild(d1);
+
+        const d2 = document.createElement('div');
+        d2.className = 'score-dot' + (i < p2Score ? ' p2-on' : '');
+        p2Dots.appendChild(d2);
+      }
+    }
+
+    function initBattleSetup() {
+      cleanupTimers();
+      p1Score = 0;
+      p2Score = 0;
+      updateBattleScoreUI();
+      document.getElementById('p2-label').textContent = 'あいて';
+
+      const arena = document.getElementById('battle-arena');
+      arena.innerHTML = `
+        <div class="battle-setup-panel">
+          <div style="font-size:clamp(18px,2.2vw,32px); font-weight:900; color:#0f172a;">⚡ たいせんモードをえらぼう</div>
+          <div class="mode-select-row">
+            <div class="super-rect-frame battle-mode-card-wrap">
+              <div class="super-rect-body battle-mode-card">
+                <div style="font-size:clamp(26px,3vw,42px);">🤖</div>
+                <div style="font-size:clamp(16px,1.8vw,24px); font-weight:900;">コンピュータたいせん</div>
+                <div style="font-size:clamp(11px,1.1vw,15px); color:#475569; font-weight:700;">つよさをえらんで今すぐ勝負！</div>
+                <div style="display:flex; gap:0.6vw; margin-top:0.5vh;">
+                  <button class="capsule-btn primary" onclick="startCpuBattle(2400, 'CPU(よわい)')">よわい</button>
+                  <button class="capsule-btn blue" onclick="startCpuBattle(1450, 'CPU(ふつう)')">ふつう</button>
+                  <button class="capsule-btn orange" onclick="startCpuBattle(850, 'CPU(つよい)')">つよい</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="super-rect-frame battle-mode-card-wrap" style="--frame-border:#e11d48;">
+              <div class="super-rect-body battle-mode-card">
+                <div style="font-size:clamp(26px,3vw,42px);">📡</div>
+                <div style="font-size:clamp(16px,1.8vw,24px); font-weight:900;">つうしんたいせん（ルーム）</div>
+                <div style="font-size:clamp(11px,1.1vw,15px); color:#475569; font-weight:700;">同じルーム番号で友だちと早おし！</div>
+                <div style="display:flex; gap:0.6vw; align-items:center; margin-top:0.5vh;">
+                  <input id="room-input" type="text" maxlength="4" placeholder="1234" value="1234"
+                    style="width:6.5vw; text-align:center; font-size:clamp(14px,1.5vw,22px); font-weight:900; padding:0.5vh; border:2.5px solid #cbd5e1; border-radius:9999px;" />
+                  <button class="capsule-btn orange" onclick="joinOnlineRoom()">ルーム入室</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startCpuBattle(ms, label) {
+      playTone('tap');
+      battleMode = 'cpu';
+      cpuSpeedMs = ms;
+      p1Score = 0;
+      p2Score = 0;
+      document.getElementById('p2-label').textContent = label;
+      updateBattleScoreUI();
+      nextBattleRound();
+    }
+
+    function joinOnlineRoom() {
+      playTone('tap');
+      const code = (document.getElementById('room-input').value || '1234').trim();
+      roomCode = code;
+      battleMode = 'online';
+      p1Score = 0;
+      p2Score = 0;
+      document.getElementById('p2-label').textContent = 'ともだち';
+      updateBattleScoreUI();
+
+      if (bcChannel) bcChannel.close();
+      if ('BroadcastChannel' in window) {
+        bcChannel = new BroadcastChannel('map_battle_' + roomCode);
+        bcChannel.onmessage = (ev) => {
+          const msg = ev.data;
+          if (msg.type === 'hello') {
+            isHost = true;
+            bcChannel.postMessage({ type: 'start_match' });
+            startOnlineRoundAsHost();
+          } else if (msg.type === 'start_match') {
+            isHost = false;
+          } else if (msg.type === 'round_data') {
+            renderBattleRound(msg.target, msg.choices);
+          } else if (msg.type === 'opponent_scored') {
+            if (!battleLocked) {
+              battleLocked = true;
+              playTone('wrong');
+              p2Score++;
+              updateBattleScoreUI();
+              showRoundBanner('あいてが先におした！', '#e11d48', () => {
+                if (p2Score >= 5) {
+                  showModal('😢 ざんねん…', 'あいての勝ち！もういちどちょうせんしよう！', initBattleSetup);
+                } else if (isHost) {
+                  startOnlineRoundAsHost();
+                }
+              });
+            }
+          }
+        };
+        bcChannel.postMessage({ type: 'hello' });
+      }
+
+      const arena = document.getElementById('battle-arena');
+      arena.innerHTML = `
+        <div style="text-align:center; display:flex; flex-direction:column; gap:1.5vh; align-items:center;">
+          <div style="font-size:clamp(18px,2.2vw,32px); font-weight:900; color:#e11d48;">📡 ルーム「${roomCode}」でたいき中…</div>
+          <div style="font-size:clamp(13px,1.3vw,18px); color:#475569; font-weight:700;">
+            べつのタブまたは画面で同じルーム番号「${roomCode}」に入るとたいせんが始まります！
+          </div>
+          <div style="display:flex; gap:1vw; margin-top:1vh;">
+            <button class="capsule-btn blue" onclick="startCpuBattle(1450, 'CPU(ふつう)')">🤖 ひとりCPUたいせんに切りかえ</button>
+            <button class="capsule-btn" onclick="initBattleSetup()">もどる</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startOnlineRoundAsHost() {
+      const pool = shuffle(MAP_SYMBOLS).slice(0, 5);
+      const target = pool[Math.floor(Math.random() * 5)];
+      if (bcChannel) {
+        bcChannel.postMessage({ type: 'round_data', target, choices: pool });
+      }
+      renderBattleRound(target, pool);
+    }
+
+    function nextBattleRound() {
+      if (cpuTimeout) clearTimeout(cpuTimeout);
+      const pool = shuffle(MAP_SYMBOLS).slice(0, 5);
+      const target = pool[Math.floor(Math.random() * 5)];
+      renderBattleRound(target, pool);
+
+      if (battleMode === 'cpu') {
+        const jitter = (Math.random() - 0.5) * 400;
+        cpuTimeout = setTimeout(() => {
+          if (battleLocked || currentScreen !== 'battle') return;
+          battleLocked = true;
+          playTone('wrong');
+          p2Score++;
+          updateBattleScoreUI();
+          showRoundBanner('CPUが先におした！', '#e11d48', () => {
+            if (p2Score >= 5) {
+              showModal('😢 CPUの勝ち！', `スコア：あなた ${p1Score} - ${p2Score} CPU`, initBattleSetup);
+            } else {
+              nextBattleRound();
+            }
+          });
+        }, Math.max(550, cpuSpeedMs + jitter));
+      }
+    }
+
+    function renderBattleRound(target, choices) {
+      battleTarget = target;
+      battleChoices = choices;
+      battleLocked = false;
+
+      const arena = document.getElementById('battle-arena');
+      arena.innerHTML = `
+        <div class="super-rect-frame battle-prompt-box-wrap">
+          <div class="super-rect-body battle-prompt-box">
+            <div class="battle-prompt-sub">お題の地図記号を早くおせ！</div>
+            <div class="battle-prompt-word">${target.shortName}</div>
+          </div>
+        </div>
+        <div class="battle-choices-5" id="battle-choices-5"></div>
+      `;
+
+      const row = document.getElementById('battle-choices-5');
+      choices.forEach(sym => {
+        const btn = document.createElement('div');
+        btn.className = 'super-sq-frame battle-choice-btn';
+        btn.innerHTML = `<div class="super-sq-body">${sym.svg}</div>`;
+        btn.onclick = () => handleBattleTap(sym, btn);
+        row.appendChild(btn);
+      });
+    }
+
+    function handleBattleTap(sym, btn) {
+      if (battleLocked) return;
+      if (sym.id === battleTarget.id) {
+        battleLocked = true;
+        if (cpuTimeout) clearTimeout(cpuTimeout);
+        playTone('correct');
+        p1Score++;
+        updateBattleScoreUI();
+        if (battleMode === 'online' && bcChannel) {
+          bcChannel.postMessage({ type: 'opponent_scored' });
+        }
+        showRoundBanner('⭕ あなたが先取！ +1点', '#0284c7', () => {
+          if (p1Score >= 5) {
+            playTone('fanfare');
+            showModal('🏆 あなたの勝ち！', `おめでとう！5本先取でしょうりしました！`, initBattleSetup);
+          } else if (battleMode === 'cpu') {
+            nextBattleRound();
+          } else if (isHost) {
+            startOnlineRoundAsHost();
+          }
+        });
+      } else {
+        playTone('wrong');
+        btn.style.setProperty('--frame-border', '#e11d48');
+        btn.style.setProperty('--frame-bg', '#ffe4e6');
+        setTimeout(() => {
+          btn.style.setProperty('--frame-border', '#334155');
+          btn.style.setProperty('--frame-bg', '#f8fafc');
+        }, 300);
+      }
+    }
+
+    function showRoundBanner(text, color, cb) {
+      const arena = document.getElementById('battle-arena');
+      const div = document.createElement('div');
+      div.style.cssText = `position:absolute; inset:0; background:#ffffff; display:flex; align-items:center; justify-content:center; font-size:clamp(22px,3vw,42px); font-weight:900; color:${color}; z-index:5;`;
+      div.textContent = text;
+      arena.appendChild(div);
+      setTimeout(cb, 950);
+    }
+
+    /* =====================================================================
+       ⑤ 地図あてはめクイズ（明るく清潔感のある絵本・教育イラスト風パステル配色）
+       ===================================================================== */
+    const FIT_STAGES = [
+      {
+        title: 'ステージ 1：駅前と町の中心',
+        bgSvg: `
+          <rect width="800" height="500" fill="#fffdf7"/>
+          <rect x="28" y="26" width="180" height="92" rx="22" fill="#d1fae5" stroke="#6ee7b7" stroke-width="3"/>
+          <text x="118" y="79" text-anchor="middle" font-size="20" font-weight="900" fill="#047857">中央公園</text>
+          <rect x="590" y="26" width="180" height="84" rx="22" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3"/>
+          <text x="680" y="74" text-anchor="middle" font-size="18" font-weight="900" fill="#0369a1">駅前ひろば</text>
+          <path d="M0 165 H800" stroke="#cbd5e1" stroke-width="36"/>
+          <path d="M0 165 H800" stroke="#ffffff" stroke-width="28"/>
+          <path d="M0 165 H800" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="14 10"/>
+          <path d="M265 0 V500" stroke="#cbd5e1" stroke-width="32"/>
+          <path d="M265 0 V500" stroke="#ffffff" stroke-width="24"/>
+          <path d="M555 165 V500" stroke="#cbd5e1" stroke-width="28"/>
+          <path d="M555 165 V500" stroke="#ffffff" stroke-width="20"/>
+          <path d="M0 365 H800" stroke="#cbd5e1" stroke-width="24"/>
+          <path d="M0 365 H800" stroke="#ffffff" stroke-width="16"/>
+        `,
+        slots: [
+          { symbolId: 'post_office', label: 'ゆうびん局', x: 15, y: 52 },
+          { symbolId: 'fire_station', label: 'しょうぼうしょ', x: 46, y: 16 },
+          { symbolId: 'city_hall', label: '市役所', x: 51, y: 52 },
+          { symbolId: 'school', label: '小・中学校', x: 84, y: 52 },
+          { symbolId: 'hospital', label: '病院', x: 84, y: 84 }
+        ]
+      },
+      {
+        title: 'ステージ 2：川ぞいの町なみ',
+        bgSvg: `
+          <rect width="800" height="500" fill="#fffdf7"/>
+          <path d="M0 245 Q250 205 450 250 T800 235" fill="none" stroke="#bae6fd" stroke-width="58"/>
+          <path d="M0 245 Q250 205 450 250 T800 235" fill="none" stroke="#7dd3fc" stroke-width="46"/>
+          <path d="M220 0 V500" stroke="#cbd5e1" stroke-width="30"/>
+          <path d="M220 0 V500" stroke="#ffffff" stroke-width="22"/>
+          <path d="M580 0 V500" stroke="#cbd5e1" stroke-width="30"/>
+          <path d="M580 0 V500" stroke="#ffffff" stroke-width="22"/>
+          <rect x="200" y="208" width="40" height="72" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="560" y="208" width="40" height="72" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+        `,
+        slots: [
+          { symbolId: 'koban', label: '交番', x: 14, y: 20 },
+          { symbolId: 'library', label: '図書館', x: 48, y: 20 },
+          { symbolId: 'factory', label: '工場', x: 84, y: 22 },
+          { symbolId: 'rice_field', label: '田', x: 14, y: 78 },
+          { symbolId: 'shrine', label: '神社', x: 84, y: 78 }
+        ]
+      },
+      {
+        title: 'ステージ 3：海と港のある町',
+        bgSvg: `
+          <rect width="800" height="500" fill="#fffdf7"/>
+          <path d="M0 365 Q400 330 800 375 L800 500 L0 500 Z" fill="#bae6fd"/>
+          <path d="M0 365 Q400 330 800 375" fill="none" stroke="#38bdf8" stroke-width="4"/>
+          <path d="M0 205 H800" stroke="#cbd5e1" stroke-width="32"/>
+          <path d="M0 205 H800" stroke="#ffffff" stroke-width="24"/>
+          <path d="M400 0 V360" stroke="#cbd5e1" stroke-width="30"/>
+          <path d="M400 0 V360" stroke="#ffffff" stroke-width="22"/>
+        `,
+        slots: [
+          { symbolId: 'port', label: 'こうわん・じゅうよう港', x: 25, y: 78 },
+          { symbolId: 'lighthouse', label: 'とう台', x: 76, y: 76 },
+          { symbolId: 'museum', label: 'はくぶつ館', x: 22, y: 20 },
+          { symbolId: 'high_school', label: '高等学校', x: 64, y: 20 },
+          { symbolId: 'nursing_home', label: 'ろう人ホーム', x: 85, y: 54 }
+        ]
+      },
+      {
+        title: 'ステージ 4：みどりと畑の里山エリア',
+        bgSvg: `
+          <rect width="800" height="500" fill="#fffdf7"/>
+          <ellipse cx="400" cy="40" rx="340" ry="70" fill="#dcfce7"/>
+          <path d="M0 150 Q350 215 800 140" fill="none" stroke="#cbd5e1" stroke-width="30"/>
+          <path d="M0 150 Q350 215 800 140" fill="none" stroke="#ffffff" stroke-width="22"/>
+          <path d="M320 155 V500" stroke="#cbd5e1" stroke-width="28"/>
+          <path d="M320 155 V500" stroke="#ffffff" stroke-width="20"/>
+          <path d="M620 145 V500" stroke="#cbd5e1" stroke-width="26"/>
+          <path d="M620 145 V500" stroke="#ffffff" stroke-width="18"/>
+        `,
+        slots: [
+          { symbolId: 'orchard', label: 'かじゅ園', x: 16, y: 55 },
+          { symbolId: 'tea_field', label: '茶畑', x: 47, y: 55 },
+          { symbolId: 'temple', label: '寺院', x: 80, y: 55 },
+          { symbolId: 'onsen', label: 'おんせん', x: 20, y: 18 },
+          { symbolId: 'castle_ruins', label: 'しろあと', x: 78, y: 18 }
+        ]
+      }
+    ];
+
+    function makeFitRoundSlots(stage, stageIdx) {
+      const anchors = stage.slots.map(slot => ({ x: slot.x, y: slot.y }));
+      const port = MAP_SYMBOLS.find(sym => sym.id === 'port');
+      const lighthouse = MAP_SYMBOLS.find(sym => sym.id === 'lighthouse');
+      const ordinarySymbols = MAP_SYMBOLS.filter(sym => sym.id !== 'port' && sym.id !== 'lighthouse');
+      const makeSlot = (anchor, sym) => ({
+        symbolId: sym.id,
+        label: sym.shortName,
+        x: anchor.x,
+        y: anchor.y
+      });
+
+      if (stageIdx === 2) {
+        const coastalAnchors = anchors.filter(anchor => anchor.y >= 70);
+        const landAnchors = anchors.filter(anchor => anchor.y < 70);
+        const coastalSymbols = shuffle([port, lighthouse]);
+        const landSymbols = shuffle(ordinarySymbols).slice(0, landAnchors.length);
+        const coastalSlots = shuffle(coastalAnchors).map((anchor, i) => makeSlot(anchor, coastalSymbols[i]));
+        const landSlots = shuffle(landAnchors).map((anchor, i) => makeSlot(anchor, landSymbols[i]));
+        return [...coastalSlots, ...landSlots];
+      }
+
+      const placementAnchors = shuffle(anchors);
+      const chosenSymbols = shuffle(ordinarySymbols).slice(0, anchors.length);
+      if (stageIdx === 0) {
+        const parkNeighborIndex = placementAnchors.findIndex(anchor => anchor.x === 46 && anchor.y === 16);
+        const airportIndex = chosenSymbols.findIndex(sym => sym.id === 'airport');
+        if (parkNeighborIndex >= 0 && airportIndex === parkNeighborIndex) {
+          const swapIndex = (airportIndex + 1) % chosenSymbols.length;
+          [chosenSymbols[airportIndex], chosenSymbols[swapIndex]] = [chosenSymbols[swapIndex], chosenSymbols[airportIndex]];
+        }
+      }
+      return placementAnchors.map((anchor, i) => makeSlot(anchor, chosenSymbols[i]));
+    }
+
+    let fitStageIdx = 0;
+    let fitTimeLeft = 30.0;
+    let fitInterval = null;
+    let fitSolvedCount = 0;
+
+    function startFitQuiz(stageIdx) {
+      cleanupTimers();
+      fitStageIdx = stageIdx;
+      fitTimeLeft = 30.0;
+      fitSolvedCount = 0;
+
+      const stage = FIT_STAGES[fitStageIdx];
+      const fitRoundSlots = makeFitRoundSlots(stage, fitStageIdx);
+      document.getElementById('fit-stage-title').textContent = `🗺️ 地図あてはめクイズ（${stage.title}）`;
+      document.getElementById('fit-map-svg').innerHTML = stage.bgSvg;
+      document.getElementById('fit-time-text').textContent = '30';
+      const bar = document.getElementById('fit-timer-bar');
+      bar.style.width = '100%';
+      bar.style.background = '#0ea5e9';
+
+      const slotsLayer = document.getElementById('fit-slots-layer');
+      slotsLayer.innerHTML = '';
+
+      fitRoundSlots.forEach((slot, i) => {
+        const div = document.createElement('div');
+        div.className = 'super-rect-frame map-drop-slot';
+        div.style.left = slot.x + '%';
+        div.style.top = slot.y + '%';
+        div.dataset.symbolId = slot.symbolId;
+        div.dataset.idx = i;
+        div.innerHTML = `<div class="super-rect-body"><div class="slot-label">${slot.label}</div></div>`;
+        slotsLayer.appendChild(div);
+      });
+
+      const tray = document.getElementById('fit-draggable-list');
+      tray.innerHTML = '';
+      const shuffledSlots = shuffle(fitRoundSlots);
+      shuffledSlots.forEach(slot => {
+        const sym = MAP_SYMBOLS.find(s => s.id === slot.symbolId);
+        const item = document.createElement('div');
+        item.className = 'super-sq-frame fit-drag-item';
+        item.dataset.symbolId = sym.id;
+        item.innerHTML = `<div class="super-sq-body">${sym.svg}</div>`;
+        setupPointerDrag(item, sym);
+        tray.appendChild(item);
+      });
+
+      fitInterval = setInterval(() => {
+        fitTimeLeft -= 0.1;
+        if (fitTimeLeft <= 0) {
+          fitTimeLeft = 0;
+          clearInterval(fitInterval);
+          fitInterval = null;
+          playTone('wrong');
+          showModal('⏰ 時間切れ！', '30秒たってしまいました。もういちどチャレンジしよう！', () => startFitQuiz(fitStageIdx));
+        }
+        document.getElementById('fit-time-text').textContent = Math.ceil(fitTimeLeft);
+        bar.style.width = ((fitTimeLeft / 30) * 100) + '%';
+        if (fitTimeLeft < 8) bar.style.background = '#e11d48';
+      }, 100);
+    }
+
+    function setupPointerDrag(itemEl, sym) {
+      let ghost = null;
+
+      itemEl.addEventListener('pointerdown', (e) => {
+        if (itemEl.classList.contains('used')) return;
+        e.preventDefault();
+        playTone('tap');
+        itemEl.setPointerCapture(e.pointerId);
+
+        ghost = document.createElement('div');
+        ghost.className = 'super-sq-frame drag-ghost';
+        ghost.innerHTML = `<div class="super-sq-body">${sym.svg}</div>`;
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        document.body.appendChild(ghost);
+      });
+
+      itemEl.addEventListener('pointermove', (e) => {
+        if (!ghost) return;
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+
+        document.querySelectorAll('.map-drop-slot').forEach(slot => {
+          const r = slot.getBoundingClientRect();
+          const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          slot.classList.toggle('hover-over', inside && !slot.classList.contains('solved'));
+        });
+      });
+
+      itemEl.addEventListener('pointerup', (e) => {
+        if (!ghost) return;
+        ghost.remove();
+        ghost = null;
+
+        let targetSlot = null;
+        document.querySelectorAll('.map-drop-slot').forEach(slot => {
+          slot.classList.remove('hover-over');
+          const r = slot.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+            targetSlot = slot;
+          }
+        });
+
+        if (!targetSlot || targetSlot.classList.contains('solved')) return;
+
+        if (targetSlot.dataset.symbolId === sym.id) {
+          playTone('correct');
+          targetSlot.classList.add('solved');
+          const lbl = targetSlot.querySelector('.slot-label').textContent;
+          targetSlot.innerHTML = `<div class="super-rect-body"><div class="slot-placed-icon">${sym.svg}</div><div class="slot-label" style="font-size:0.75em; color:#15803d;">${lbl}</div></div>`;
+          itemEl.classList.add('used');
+          fitSolvedCount++;
+
+          if (fitSolvedCount >= 5) {
+            clearInterval(fitInterval);
+            fitInterval = null;
+            playTone('fanfare');
+            setTimeout(() => {
+              if (fitStageIdx + 1 < FIT_STAGES.length) {
+                startFitQuiz(fitStageIdx + 1);
+              } else {
+                showModal('🎉 全4ステージごうかく！', 'すべての地図に正しく地図記号をあてはめました！', () => startFitQuiz(0));
+              }
+            }, 650);
+          }
+        } else {
+          playTone('wrong');
+          targetSlot.classList.remove('bounce-reject');
+          void targetSlot.offsetWidth;
+          targetSlot.classList.add('bounce-reject');
+        }
+      });
+    }
+
+    /* =====================================================================
+       ⑥ おまかせマップ
+       ===================================================================== */
+    let rmapPlacements = [];
+    let rmapQuestionIdx = 0;
+    let rmapQuestions = [];
+    let rmapLayoutIdx = -1;
+    let rmapShowLabels = false;
+
+    const RMAP_LAYOUTS = [
+      {
+        bgSvg: `
+          <rect width="1200" height="600" fill="#fffdf7"/>
+          <path d="M0 445 Q600 415 1200 455" fill="none" stroke="#bae6fd" stroke-width="38"/>
+          <path d="M0 445 Q600 415 1200 455" fill="none" stroke="#7dd3fc" stroke-width="26"/>
+          <line x1="0" y1="150" x2="1200" y2="150" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="0" y1="150" x2="1200" y2="150" stroke="#ffffff" stroke-width="18"/>
+          <line x1="0" y1="285" x2="1200" y2="285" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="0" y1="285" x2="1200" y2="285" stroke="#ffffff" stroke-width="18"/>
+          <line x1="220" y1="0" x2="220" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="220" y1="0" x2="220" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <line x1="460" y1="0" x2="460" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="460" y1="0" x2="460" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <line x1="700" y1="0" x2="700" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="700" y1="0" x2="700" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <line x1="940" y1="0" x2="940" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="940" y1="0" x2="940" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <rect x="204" y="425" width="32" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+          <rect x="444" y="425" width="32" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+          <rect x="684" y="425" width="32" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+          <rect x="924" y="425" width="32" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+        `,
+        spots: [
+          { x: 110, y: 80 }, { x: 340, y: 80 }, { x: 580, y: 80 }, { x: 820, y: 80 }, { x: 1030, y: 80 },
+          { x: 110, y: 215 }, { x: 340, y: 215 }, { x: 580, y: 215 }, { x: 820, y: 215 }, { x: 1030, y: 215 },
+          { x: 110, y: 355 }, { x: 340, y: 355 }, { x: 580, y: 355 }, { x: 820, y: 355 }, { x: 1030, y: 355 },
+          { x: 340, y: 525 }, { x: 580, y: 525 }, { x: 820, y: 525 }
+        ]
+      },
+      {
+        bgSvg: `
+          <rect width="1200" height="600" fill="#fffdf7"/>
+          <path d="M520 0 Q490 300 540 600" fill="none" stroke="#bae6fd" stroke-width="42"/>
+          <path d="M520 0 Q490 300 540 600" fill="none" stroke="#7dd3fc" stroke-width="30"/>
+          <line x1="0" y1="180" x2="1200" y2="180" stroke="#cbd5e1" stroke-width="28"/>
+          <line x1="0" y1="180" x2="1200" y2="180" stroke="#ffffff" stroke-width="20"/>
+          <line x1="0" y1="390" x2="1200" y2="390" stroke="#cbd5e1" stroke-width="28"/>
+          <line x1="0" y1="390" x2="1200" y2="390" stroke="#ffffff" stroke-width="20"/>
+          <line x1="250" y1="0" x2="250" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="250" y1="0" x2="250" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <line x1="780" y1="0" x2="780" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="780" y1="0" x2="780" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <rect x="498" y="164" width="46" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+          <rect x="502" y="374" width="46" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+        `,
+        spots: [
+          { x: 125, y: 90 }, { x: 375, y: 90 }, { x: 650, y: 90 }, { x: 910, y: 90 },
+          { x: 125, y: 285 }, { x: 375, y: 285 }, { x: 650, y: 285 }, { x: 910, y: 285 },
+          { x: 125, y: 495 }, { x: 375, y: 495 }, { x: 650, y: 495 }, { x: 910, y: 495 }
+        ]
+      },
+      {
+        bgSvg: `
+          <rect width="1200" height="600" fill="#fffdf7"/>
+          <path d="M0 160 Q320 260 600 170 T1200 190" fill="none" stroke="#cbd5e1" stroke-width="28"/>
+          <path d="M0 160 Q320 260 600 170 T1200 190" fill="none" stroke="#ffffff" stroke-width="20"/>
+          <path d="M0 410 Q380 340 760 420 T1200 390" fill="none" stroke="#cbd5e1" stroke-width="28"/>
+          <path d="M0 410 Q380 340 760 420 T1200 390" fill="none" stroke="#ffffff" stroke-width="20"/>
+          <line x1="280" y1="0" x2="280" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="280" y1="0" x2="280" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <line x1="600" y1="0" x2="600" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="600" y1="0" x2="600" y2="600" stroke="#ffffff" stroke-width="18"/>
+          <line x1="920" y1="0" x2="920" y2="600" stroke="#cbd5e1" stroke-width="26"/>
+          <line x1="920" y1="0" x2="920" y2="600" stroke="#ffffff" stroke-width="18"/>
+        `,
+        spots: [
+          { x: 140, y: 80 }, { x: 440, y: 80 }, { x: 760, y: 80 }, { x: 1040, y: 80 },
+          { x: 140, y: 285 }, { x: 440, y: 285 }, { x: 760, y: 285 }, { x: 1040, y: 285 },
+          { x: 140, y: 505 }, { x: 440, y: 505 }, { x: 760, y: 505 }, { x: 1040, y: 505 }
+        ]
+      }
+    ];
+
+    function generateRandomMap() {
+      playTone('tap');
+      const svg = document.getElementById('rmap-svg');
+
+      let nextIdx = Math.floor(Math.random() * RMAP_LAYOUTS.length);
+      if (nextIdx === rmapLayoutIdx) nextIdx = (nextIdx + 1) % RMAP_LAYOUTS.length;
+      rmapLayoutIdx = nextIdx;
+      const layout = RMAP_LAYOUTS[rmapLayoutIdx];
+
+      const chosenSpots = shuffle(layout.spots).slice(0, 12);
+      const chosenSyms = shuffle(MAP_SYMBOLS).slice(0, 12);
+      rmapPlacements = chosenSpots.map((pt, i) => ({ ...pt, sym: chosenSyms[i] }));
+
+      let content = layout.bgSvg;
+
+      rmapPlacements.forEach(p => {
+        content += `
+          <g transform="translate(${p.x - 36}, ${p.y - 34})">
+            <rect x="0" y="0" width="72" height="68" rx="16" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+            <svg x="13" y="5" width="46" height="44" viewBox="0 0 100 100">${p.sym.svg.replace(/<svg[^>]*>|<\/svg>/g, '')}</svg>
+            <text class="rmap-symbol-label" x="36" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#1e293b">${p.sym.shortName}</text>
+          </g>
+        `;
+      });
+
+      content += `
+        <g transform="translate(1140, 62)">
+          <circle cx="0" cy="0" r="38" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+          <line x1="-26" y1="0" x2="26" y2="0" stroke="#94a3b8" stroke-width="1.5"/>
+          <polygon points="0,-24 6,0 -6,0" fill="#ef4444"/>
+          <polygon points="0,24 6,0 -6,0" fill="#cbd5e1"/>
+          <text x="0" y="-26" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">北</text>
+          <text x="30" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">東</text>
+          <text x="0" y="34" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">南</text>
+          <text x="-30" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">西</text>
+        </g>
+      `;
+
+      svg.innerHTML = content;
+      svg.classList.toggle("hide-labels", !rmapShowLabels);
+      buildRandomQuestions();
+
+      document.getElementById('rmap-question').textContent = '💡 しつ問をひょうじ';
+      document.getElementById('rmap-answer').textContent = '👀 こたえ';
+    }
+
+    function buildRandomQuestions() {
+      rmapQuestions = [];
+      for (let i = 0; i < rmapPlacements.length; i++) {
+        for (let j = 0; j < rmapPlacements.length; j++) {
+          if (i === j) continue;
+          const a = rmapPlacements[i];
+          const b = rmapPlacements[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          if (Math.abs(dy) < 45 && dx > 120 && dx < 360) {
+            rmapQuestions.push({
+              q: `💬 「${a.sym.shortName}」の【東】には何がありますか？`,
+              a: `こたえ：${b.sym.shortName}`
+            });
+          } else if (Math.abs(dy) < 45 && dx < -120 && dx > -360) {
+            rmapQuestions.push({
+              q: `💬 「${a.sym.shortName}」の【西】には何がありますか？`,
+              a: `こたえ：${b.sym.shortName}`
+            });
+          } else if (Math.abs(dx) < 45 && dy > 90 && dy < 230) {
+            rmapQuestions.push({
+              q: `💬 「${a.sym.shortName}」の【南】には何がありますか？`,
+              a: `こたえ：${b.sym.shortName}`
+            });
+          } else if (Math.abs(dx) < 45 && dy < -90 && dy > -230) {
+            rmapQuestions.push({
+              q: `💬 「${a.sym.shortName}」の【北】には何がありますか？`,
+              a: `こたえ：${b.sym.shortName}`
+            });
+          }
+        }
+      }
+      if (rmapQuestions.length === 0) {
+        rmapQuestions.push({
+          q: `💬 「${rmapPlacements[0].sym.shortName}」から見て、「${rmapPlacements[1].sym.shortName}」はどの方いにありますか？`,
+          a: `こたえ：地図の方いを見て考えよう`
+        });
+      }
+      rmapQuestions = shuffle(rmapQuestions);
+      rmapQuestionIdx = -1;
+    }
+
+    function showRandomQuestion() {
+      playTone('tap');
+      if (rmapQuestions.length === 0) return;
+      rmapQuestionIdx = (rmapQuestionIdx + 1) % rmapQuestions.length;
+      document.getElementById('rmap-question').textContent = rmapQuestions[rmapQuestionIdx].q;
+      document.getElementById('rmap-answer').textContent = '👀 こたえ';
+    }
+
+    function revealRandomAnswer() {
+      playTone('correct');
+      if (rmapQuestionIdx < 0 || rmapQuestions.length === 0) return;
+      document.getElementById('rmap-answer').textContent = rmapQuestions[rmapQuestionIdx].a;
+    }
+
+    function toggleRandomMapLabels() {
+      playTone("tap");
+      rmapShowLabels = !rmapShowLabels;
+      document.getElementById("btn-rmap-label-toggle").textContent = "🏷️ 文字ひょうじ：" + (rmapShowLabels ? "ON" : "OFF");
+      document.getElementById("rmap-svg").classList.toggle("hide-labels", !rmapShowLabels);
+    }
+
+    /* =====================================================================
+       ⑦ マップをつくろう（統合ツールパネル＆タップで即描画されるCanvas）
+       ===================================================================== */
+    let makerTool = { kind: 'terrain', value: 'road', label: '道路' };
+    let makerStrokes = [];
+    let makerStamps = [];
+    let makerHistory = [];
+    let isDrawingStroke = false;
+    let currentStroke = null;
+    const stampImageCache = {};
+
+    const EXTRA_PARTS = [
+      {
+        id: 'traffic_light',
+        name: 'しんごう',
+        svg: `<svg viewBox="0 0 100 100"><rect x="14" y="32" width="72" height="36" rx="18" fill="#334155"/><circle cx="30" cy="50" r="10" fill="#22c55e"/><circle cx="50" cy="50" r="10" fill="#eab308"/><circle cx="70" cy="50" r="10" fill="#ef4444"/></svg>`
+      },
+      {
+        id: 'crosswalk',
+        name: 'おうだん歩道',
+        svg: `<svg viewBox="0 0 100 100"><rect x="16" y="24" width="68" height="52" fill="#64748b" rx="8"/><rect x="24" y="30" width="52" height="7" fill="#fff"/><rect x="24" y="46" width="52" height="7" fill="#fff"/><rect x="24" y="62" width="52" height="7" fill="#fff"/></svg>`
+      },
+      {
+        id: 'station_box',
+        name: '駅',
+        svg: `<svg viewBox="0 0 100 100"><rect x="18" y="26" width="64" height="48" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="7"/><text x="50" y="60" text-anchor="middle" font-size="30" font-weight="900" fill="#0f172a">駅</text></svg>`
+      },
+      {
+        id: 'bridge',
+        name: '橋',
+        svg: `<svg viewBox="0 0 100 100"><path d="M12 36 Q50 54 88 36" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/><path d="M12 64 Q50 46 88 64" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'park_tree',
+        name: '公園・木',
+        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="38" r="24" fill="#22c55e" stroke="#15803d" stroke-width="5"/><rect x="44" y="58" width="12" height="26" fill="#92400e"/></svg>`
+      }
+    ];
+
+    // 統合パネルに並べる25個のスタンプ（しんごう・街パーツ5種 ＋ 主要地図記号20種）
+    const UNIFIED_MAKER_STAMPS = [
+      ...EXTRA_PARTS.map(p => ({ id: p.id, name: p.name, svg: p.svg })),
+      ...MAP_SYMBOLS.slice(0, 20).map(s => ({ id: s.id, name: s.shortName, svg: s.svg }))
+    ];
+
+    function preloadStampImage(id, svgStr) {
+      if (stampImageCache[id]) return Promise.resolve(stampImageCache[id]);
+      return new Promise((resolve) => {
+        const img = new Image();
+        const svgSource = svgStr.includes('xmlns=') ? svgStr : svgStr.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+        const blob = new Blob([svgSource], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const cacheAndResolve = (loadedImage) => {
+          stampImageCache[id] = loadedImage;
+          resolve(loadedImage);
+        };
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          cacheAndResolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          const fallback = new Image();
+          fallback.onload = () => cacheAndResolve(fallback);
+          fallback.onerror = () => resolve(null);
+          fallback.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgSource);
+        };
+        img.src = url;
+      });
+    }
+
+    function syncMakerCanvasResolution() {
+      const canvas = document.getElementById('maker-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 10 && rect.height > 10) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+    }
+
+    function initMaker() {
+      UNIFIED_MAKER_STAMPS.forEach(s => preloadStampImage(s.id, s.svg));
+      buildUnifiedMakerGrid();
+      setupMakerCanvasEvents();
+      requestAnimationFrame(() => {
+        syncMakerCanvasResolution();
+        renderMakerCanvas();
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentScreen === 'maker') {
+        syncMakerCanvasResolution();
+        renderMakerCanvas();
+      }
+    });
+
+    function buildUnifiedMakerGrid() {
+      const grid = document.getElementById('maker-unified-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      UNIFIED_MAKER_STAMPS.forEach(item => {
+        const isAct = makerTool.kind === 'stamp' && makerTool.value === item.id;
+        const btn = document.createElement('div');
+        btn.className = 'super-sq-frame maker-stamp-btn' + (isAct ? ' active' : '');
+        btn.title = item.name;
+        btn.innerHTML = `<div class="super-sq-body">${item.svg}</div>`;
+        btn.onclick = () => selectMakerStamp(item, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectMakerTerrain(value, label, btn) {
+      playTone('tap');
+      makerTool = { kind: 'terrain', value, label };
+      document.querySelectorAll('.maker-terrain-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.maker-stamp-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('maker-hint').textContent = value === 'eraser'
+        ? '🧽 消しゴム：消したいところをタップまたはなぞろう！'
+        : `✏️ ${label}をせんたく中：左の地図をタップまたはなぞってかこう！`;
+    }
+
+    function selectMakerStamp(item, btn) {
+      playTone('tap');
+      makerTool = { kind: 'stamp', value: item.id, label: item.name, svg: item.svg };
+      document.querySelectorAll('.maker-terrain-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.maker-stamp-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('maker-hint').textContent = `📍 「${item.name}」をせんたく中：左の地図をタップしておこう！`;
+    }
+
+    let makerEventsBound = false;
+    function setupMakerCanvasEvents() {
+      if (makerEventsBound) return;
+      makerEventsBound = true;
+      const canvas = document.getElementById('maker-canvas');
+
+      function getCanvasPt(e) {
+        syncMakerCanvasResolution();
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+          y: ((e.clientY - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const pt = getCanvasPt(e);
+
+        if (makerTool.kind === 'stamp') {
+          playTone('correct');
+          const item = UNIFIED_MAKER_STAMPS.find(s => s.id === makerTool.value);
+          if (!item) return;
+          const stampObj = {
+            id: item.id,
+            label: item.name,
+            x: pt.x,
+            y: pt.y,
+            img: stampImageCache[item.id] || null
+          };
+          makerStamps.push(stampObj);
+          makerHistory.push('stamp');
+          renderMakerCanvas();
+          if (!stampObj.img) {
+            preloadStampImage(item.id, item.svg).then(loaded => {
+              stampObj.img = loaded;
+              renderMakerCanvas();
+            });
+          }
+        } else {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          isDrawingStroke = true;
+          currentStroke = { type: makerTool.value, points: [pt] };
+          makerStrokes.push(currentStroke);
+          makerHistory.push('stroke');
+
+          if (makerTool.value === 'eraser') {
+            eraseStampsNear(pt.x, pt.y);
+          }
+          renderMakerCanvas();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawingStroke || !currentStroke) return;
+        const pt = getCanvasPt(e);
+        currentStroke.points.push(pt);
+        if (currentStroke.type === 'eraser') {
+          eraseStampsNear(pt.x, pt.y);
+        }
+        renderMakerCanvas();
+      });
+
+      const stopDraw = () => {
+        isDrawingStroke = false;
+        currentStroke = null;
+      };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+    }
+
+    function eraseStampsNear(x, y) {
+      makerStamps = makerStamps.filter(st => Math.hypot(st.x - x, st.y - y) > 48);
+    }
+
+    function renderMakerCanvas() {
+      const canvas = document.getElementById('maker-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      if (W <= 0 || H <= 0) return;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 明るいクリーム色の大地とやさしい方がん線
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      const step = Math.max(40, Math.round(W / 24));
+      for (let x = 0; x <= W; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // 道路・線路・川・緑地・消しゴム
+      makerStrokes.forEach(st => {
+        if (st.points.length < 1) return;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (st.type === 'road') {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 34;
+          drawPathPoints(ctx, st.points);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 26;
+          drawPathPoints(ctx, st.points);
+          ctx.save();
+          ctx.setLineDash([12, 10]);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2.5;
+          drawPathPoints(ctx, st.points);
+          ctx.restore();
+        } else if (st.type === 'rail') {
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 14;
+          drawPathPoints(ctx, st.points);
+          ctx.save();
+          ctx.setLineDash([14, 14]);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 8;
+          drawPathPoints(ctx, st.points);
+          ctx.restore();
+        } else if (st.type === 'river') {
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 36;
+          drawPathPoints(ctx, st.points);
+        } else if (st.type === 'green') {
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 44;
+          drawPathPoints(ctx, st.points);
+        } else if (st.type === 'eraser') {
+          ctx.strokeStyle = '#fffdf7';
+          ctx.lineWidth = 48;
+          drawPathPoints(ctx, st.points);
+        }
+      });
+
+      // スタンプは地図記号だけを表示
+      makerStamps.forEach(st => {
+        if (st.img) ctx.drawImage(st.img, st.x - 30, st.y - 30, 60, 60);
+      });
+
+      // 右上に真円の方いじしん
+      ctx.save();
+      const cr = Math.max(28, Math.round(W * 0.028));
+      ctx.translate(W - cr - 18, cr + 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(0, -cr * 0.72); ctx.lineTo(cr * 0.22, 0); ctx.lineTo(-cr * 0.22, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(0, cr * 0.72); ctx.lineTo(cr * 0.22, 0); ctx.lineTo(-cr * 0.22, 0); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = '#991b1b';
+      ctx.font = `900 ${Math.round(cr * 0.42)}px "Zen Maru Gothic", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('北', 0, -cr * 0.22);
+      ctx.restore();
+    }
+
+    function drawPathPoints(ctx, pts) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      if (pts.length === 1) ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+      ctx.stroke();
+    }
+
+    function smoothChamferRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function makerUndo() {
+      playTone('tap');
+      const last = makerHistory.pop();
+      if (last === 'stroke') makerStrokes.pop();
+      if (last === 'stamp') makerStamps.pop();
+      renderMakerCanvas();
+    }
+
+    function makerClear() {
+      playTone('wrong');
+      makerStrokes = [];
+      makerStamps = [];
+      makerHistory = [];
+      renderMakerCanvas();
+    }
+
+    function makerSaveImage() {
+      playTone('fanfare');
+      const canvas = document.getElementById('maker-canvas');
+      const link = document.createElement('a');
+      link.download = 'わたしの地図マップ.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    /* =====================================================================
+       ⑧ ほういじしん
+       ===================================================================== */
+    let compassShow8Dir = true;
+    let compassHeading = 0;
+    let compassSensorActive = false;
+
+    function initCompass() {
+      renderCompassMarks();
+      setupCompassManualDrag();
+    }
+
+    function toggleCompass8Dir() {
+      playTone('tap');
+      compassShow8Dir = !compassShow8Dir;
+      document.getElementById('compass-dir-label').textContent = compassShow8Dir ? '8方い' : '4方い';
+      renderCompassMarks();
+    }
+
+    function renderCompassMarks() {
+      const g = document.getElementById('compass-marks');
+      let html = '';
+
+      for (let deg = 0; deg < 360; deg += 10) {
+        const isMajor = deg % 45 === 0;
+        const len = isMajor ? 16 : 8;
+        const w = isMajor ? 3 : 1.5;
+        html += `<line x1="300" y1="64" x2="300" y2="${64 + len}" stroke="#64748b" stroke-width="${w}" transform="rotate(${deg} 300 300)" />`;
+      }
+
+      const dirs4 = [
+        { label: '北', deg: 0, color: '#ef4444', size: 30 },
+        { label: '東', deg: 90, color: '#ffffff', size: 28 },
+        { label: '南', deg: 180, color: '#ffffff', size: 28 },
+        { label: '西', deg: 270, color: '#ffffff', size: 28 }
+      ];
+
+      const dirs8 = [
+        { label: '北東', deg: 45, color: '#7dd3fc', size: 20 },
+        { label: '南東', deg: 135, color: '#7dd3fc', size: 20 },
+        { label: '南西', deg: 225, color: '#7dd3fc', size: 20 },
+        { label: '北西', deg: 315, color: '#7dd3fc', size: 20 }
+      ];
+
+      dirs4.forEach(d => {
+        const rad = (d.deg - 90) * Math.PI / 180;
+        const r = 262;
+        const x = 300 + r * Math.cos(rad);
+        const y = 300 + r * Math.sin(rad);
+        html += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${d.size}" font-weight="900" fill="${d.color}">${d.label}</text>`;
+      });
+
+      if (compassShow8Dir) {
+        dirs8.forEach(d => {
+          const rad = (d.deg - 90) * Math.PI / 180;
+          const r = 262;
+          const x = 300 + r * Math.cos(rad);
+          const y = 300 + r * Math.sin(rad);
+          html += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${d.size}" font-weight="900" fill="${d.color}">${d.label}</text>`;
+        });
+      }
+
+      g.innerHTML = html;
+    }
+
+    function setNeedleAngle(deg) {
+      compassHeading = deg;
+      document.getElementById('compass-needle').setAttribute('transform', `rotate(${deg} 300 300)`);
+    }
+
+    function enableCompassSensor() {
+      playTone('tap');
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then(state => {
+            if (state === 'granted') bindOrientationListener();
+            else document.getElementById('compass-status').textContent = 'センサーきょかがオフです（手動で回せます）';
+          })
+          .catch(() => {
+            document.getElementById('compass-status').textContent = 'センサーひたいおうたんまつです（ドラッグで回せます）';
+          });
+      } else {
+        bindOrientationListener();
+      }
+    }
+
+    function bindOrientationListener() {
+      const handler = (e) => {
+        let heading = null;
+        if (typeof e.webkitCompassHeading === 'number') {
+          heading = e.webkitCompassHeading;
+        } else if (e.absolute && typeof e.alpha === 'number') {
+          heading = 360 - e.alpha;
+        } else if (typeof e.alpha === 'number') {
+          heading = 360 - e.alpha;
+        }
+
+        if (heading !== null && !isNaN(heading)) {
+          compassSensorActive = true;
+          setNeedleAngle(-heading);
+          document.getElementById('compass-status').textContent = `📡 センサーどうさ中（北の向き：${Math.round(heading)}°）`;
+        }
+      };
+
+      window.addEventListener('deviceorientationabsolute', handler, true);
+      window.addEventListener('deviceorientation', handler, true);
+      document.getElementById('compass-status').textContent = '📡 センサーたいき中…（つくえに水平においてください）';
+    }
+
+    let compassDragBound = false;
+    function setupCompassManualDrag() {
+      if (compassDragBound) return;
+      compassDragBound = true;
+      const svg = document.getElementById('compass-svg');
+      let dragging = false;
+
+      function updateFromPointer(e) {
+        const rect = svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const angle = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90;
+        setNeedleAngle(angle);
+      }
+
+      svg.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        svg.setPointerCapture(e.pointerId);
+        updateFromPointer(e);
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromPointer(e);
+      });
+      svg.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+    }
+
+    // しょきじゅんび
+    initListScreen();
+  </script>
+</body>
+</html>
+
+
+
