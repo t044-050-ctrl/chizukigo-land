@@ -5,9 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>地図記号ランド</title>
-  <meta property="og:title" content="地図記号ランド">
-    <meta property="og:description" content="【３年社会】地図記号の学習アプリです。">
-    <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -166,6 +163,10 @@
       gap: 0.55vw;
       align-items: center;
     }
+
+    #btn-battle-back { position: absolute; top: calc(100% + 0.55vh); right: 0; display: none; }
+
+    #room-input::placeholder { color: #cbd5e1; opacity: 1; }
 
     .screen {
       width: 100%;
@@ -344,7 +345,7 @@
       display: flex;
       align-items: center;
       gap: 1vw;
-      margin-right: 15vw;
+      margin-right: 8vw;
     }
 
     .panel-title {
@@ -976,7 +977,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 1.6%;
+      gap: 1vw;
+      padding: 0 1.2%;
+      min-width: 0;
     }
 
     .fit-title {
@@ -984,19 +987,23 @@
       font-weight: 900;
       color: #0369a1;
       white-space: nowrap;
+      flex: 0 0 auto;
+      font-size: clamp(12px, 1.28vw, 19px);
     }
 
     .fit-timer-box {
       display: flex;
       align-items: center;
-      gap: 1vw;
-      font-size: clamp(14px, 1.55vw, 22px);
+      gap: 0.55vw;
+      flex: 0 1 auto;
+      font-size: clamp(12px, 1.25vw, 18px);
       font-weight: 900;
       color: #0f172a;
     }
 
     .fit-timer-bar-wrap {
-      width: 12vw;
+      width: clamp(52px, 7vw, 108px);
+      min-width: 42px;
       height: 1.8vh;
       background: #e0f2fe;
       border-radius: 9999px;
@@ -1278,6 +1285,7 @@
     }
 
     #rmap-svg.hide-labels .rmap-symbol-label { display: none; }
+    .rmap-symbol-choice:focus { outline: none; }
 
     .rmap-question-box, .rmap-answer-box { cursor: pointer; }
 
@@ -1331,7 +1339,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    /* 右側：道路・線路・川・信号・地図記号を1つにまとめた統合パネル */
+    /* 右側：道路・線路・川・緑地と地図記号のパネル */
     .maker-right-wrap {
       flex: 1.25;
       max-width: 28%;
@@ -1343,13 +1351,14 @@
 
     .maker-right {
       padding: 0.8%;
-      padding-top: 4.8vh;
+      padding-top: 5vh;
       display: flex;
       flex-direction: column;
       gap: 0.65vh;
     }
 
     .maker-section-label {
+      flex-shrink: 0;
       font-size: clamp(10px, 0.95vw, 13px);
       font-weight: 900;
       color: #92400e;
@@ -1370,7 +1379,9 @@
       border-radius: 9999px;
       border: 2px solid #cbd5e1;
       background: #f8fafc;
-      padding: 0.45vh 0.3vw;
+      height: clamp(48px, 8vh, 88px);
+      min-height: clamp(48px, 8vh, 88px);
+      padding: 1vh 0.3vw;
       font-size: clamp(9px, 0.9vw, 13px);
       font-weight: 900;
       color: #1e293b;
@@ -1396,11 +1407,19 @@
     }
 
     /* 信号機・街パーツ＋主要地図記号の統合グリッド */
+    .maker-extra-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      justify-items: center;
+      gap: 0.38vh 0.28vw;
+    }
+
     .maker-unified-grid {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      grid-template-rows: repeat(5, 1fr);
+      grid-template-rows: repeat(6, auto);
+      align-content: start;
       gap: 0.38vh 0.28vw;
       min-height: 0;
     }
@@ -1412,6 +1431,12 @@
       cursor: pointer;
       min-height: 0;
       min-width: 0;
+      width: clamp(48px, 8vh, 88px);
+      height: clamp(48px, 8vh, 88px);
+      aspect-ratio: 1 / 1;
+      justify-self: center;
+      align-self: end;
+      clip-path: var(--clip-super-sq);
     }
 
     .maker-stamp-btn:hover {
@@ -1427,6 +1452,7 @@
 
     .maker-stamp-btn .super-sq-body {
       padding: 8%;
+      clip-path: var(--clip-super-sq);
     }
 
     .maker-stamp-btn svg {
@@ -1442,53 +1468,34 @@
       padding-top: 0.2vh;
     }
 
-    /* ==================== ⑧ ほういじしん ==================== */
-    #screen-compass {
-      background: radial-gradient(circle at center, #ffffff 0%, #e0f2fe 100%);
-      align-items: center;
-      justify-content: center;
-      padding: 1%;
-    }
-
-    .compass-stage {
-      height: 94%;
-      aspect-ratio: 1 / 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #compass-svg {
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.18));
-    }
-
-    .compass-controls-left {
-      position: absolute;
-      left: 2%;
-      bottom: 2.5%;
-      display: flex;
-      flex-direction: column;
-      gap: 0.8vh;
-      max-width: 24%;
-    }
-
-    .compass-info-wrap {
-      --frame-border: #0284c7;
-      --frame-bw: 2.5px;
-      --frame-bg: #ffffff;
-    }
-
-    .compass-info-card {
-      padding: 1.1vh 1.3vw;
-      font-size: clamp(11px, 1.1vw, 15px);
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.45;
-    }
+    #screen-maker-mission { padding:1.1% 1.3%; gap:1%; }
+    .mission-header { height:7%; display:flex; align-items:center; justify-content:space-between; margin-right:15vw; }
+    .mission-title { font-size:clamp(16px,1.8vw,25px); font-weight:900; color:#92400e; }
+    .mission-layout { flex:1; min-height:0; display:flex; gap:1%; }
+    .mission-map-wrap { flex:3; min-width:0; --frame-border:#d97706; --frame-bw:3px; --frame-bg:#fffdf7; }
+    .mission-map-body { position:relative; overflow:hidden; }
+    #mission-map { width:100%; height:100%; display:block; touch-action:manipulation; cursor:crosshair; }
+    .mission-tools-wrap { width:29%; flex-shrink:0; min-width:0; --frame-border:#d97706; --frame-bw:3px; --frame-bg:#ffffff; }
+    .mission-tools { padding:1.3%; display:flex; flex-direction:column; gap:0.65vh; }
+    .mission-stage-label { font-size:clamp(10px,1vw,14px); font-weight:900; color:#92400e; }
+    .mission-stage-selector { display:grid; grid-template-columns:repeat(3,1fr); gap:0.35vw; }
+    .mission-stage-btn { min-width:0; padding:0.6vh 0.25vw; font-size:clamp(9px,0.9vw,13px); }
+    .mission-stage-btn.active { background:#fef3c7; border-color:#d97706; color:#92400e; }
+    .mission-command-area { display:flex; flex-direction:column; gap:0.55vh; min-height:0; flex:1; }
+    .mission-command-card { flex:1 1 0; min-height:8.5vh; min-width:0; width:100%; box-sizing:border-box; overflow-wrap:anywhere; border:2.5px solid #d97706; border-radius:14px; background:#fff7ed; padding:0.7vh 0.75vw; color:#7c2d12; font-size:clamp(16px,1.55vw,22px); font-weight:900; line-height:1.25; white-space:pre-line; cursor:pointer; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .mission-command-actions { display:flex; gap:0.35vw; }
+    .mission-command-actions button { flex:1; padding:0.45vh 0.35vw; font-size:clamp(9px,0.9vw,13px); }
+    .mission-erase-btn.active { background:#ffe4e6; border-color:#e11d48; color:#9f1239; }
+    .mission-symbol-hint { font-size:clamp(9px,0.85vw,12px); font-weight:700; color:#64748b; text-align:center; }
+    .mission-symbol-grid { flex:0 0 auto; min-height:0; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(5,auto); align-content:end; gap:0.35vh 0.25vw; }
+    .mission-symbol-tile { border-radius:10px; padding:2px; background:#cbd5e1; cursor:pointer; min-height:0; min-width:0; width:100%; aspect-ratio:1 / 1; justify-self:center; align-self:end; display:flex; }
+    .mission-symbol-tile > div { border-radius:7px; background:#fff; width:100%; height:100%; display:flex; align-items:center; justify-content:center; clip-path:var(--clip-super-sq); }
+    .mission-symbol-tile svg { width:80%; height:80%; pointer-events:none; }
+    .mission-symbol-tile.active { background:#d97706; transform:scale(1.05); }
+    .mission-command-overlay { position:absolute; inset:0; z-index:85; display:none; align-items:center; justify-content:center; padding:6%; background:rgba(15,23,42,0.88); cursor:pointer; }
+    .mission-command-overlay.active { display:flex; }
+    .mission-command-full { width:100%; min-height:55%; display:flex; align-items:center; justify-content:center; background:#fff7ed; border:5px solid #d97706; border-radius:26px; padding:5%; color:#7c2d12; font-size:clamp(28px,5vw,70px); font-weight:900; line-height:1.5; text-align:center; white-space:pre-line; }
+    .mission-hidden { display:none !important; }
 
     /* モーダル（クリアけっかなど・単一枠） */
     .modal-overlay {
@@ -1555,6 +1562,7 @@
     <div class="floating-controls">
       <button id="btn-sound" class="capsule-btn" title="こうか音切りかえ">🔇 音OFF</button>
       <button id="btn-home" class="capsule-btn home-btn" style="display:none;">🏠 ホームへ</button>
+      <button id="btn-battle-back" class="capsule-btn" onclick="initBattleSetup()">↩️ もどる</button>
     </div>
 
     <!-- ==================== ホーム画面 ==================== -->
@@ -1622,21 +1630,21 @@
           </div>
         </div>
 
-        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#d97706;" onclick="openScreen('maker')">
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#d97706;" onclick="openScreen('maker-mission')">
           <div class="super-rect-body menu-card">
             <span class="menu-badge">⑦ さくせい</span>
-            <div class="menu-icon">✏️</div>
-            <div class="menu-name">マップをつくろう</div>
-            <div class="menu-desc">道路や線路をかいて<br>記号やしんごうをおこう！</div>
+            <div class="menu-icon">🗺️</div>
+            <div class="menu-name">マップをつくろう①</div>
+            <div class="menu-desc">ステージを選んで指令通りに<br>地図記号を置こう！</div>
           </div>
         </div>
 
-        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#e11d48;" onclick="openScreen('compass')">
+        <div class="super-rect-frame menu-card-wrap" style="--card-accent:#d97706;" onclick="openScreen('maker')">
           <div class="super-rect-body menu-card">
-            <span class="menu-badge">⑧ どうぐ</span>
-            <div class="menu-icon">🧭</div>
-            <div class="menu-name">ほういじしん</div>
-            <div class="menu-desc">わくをタップで8方いひょうじ！<br>つくえにおくと北を指すよ</div>
+            <span class="menu-badge">⑧ さくせい</span>
+            <div class="menu-icon">✏️</div>
+            <div class="menu-name">マップをつくろう②</div>
+            <div class="menu-desc">地図を自由に作ろう！</div>
           </div>
         </div>
       </div>
@@ -1749,7 +1757,7 @@
     <section id="screen-fitquiz" class="screen">
       <div class="super-rect-frame fit-top-bar-wrap">
         <div class="super-rect-body fit-top-bar">
-          <div class="fit-title" id="fit-stage-title">🗺️ 地図あてはめクイズ（ステージ 1 / 4）</div>
+          <div class="fit-title" id="fit-stage-title">地図あてはめクイズ（ステージ1）</div>
           <div class="fit-timer-box">
             <span>のこり <span id="fit-time-text">30</span>秒</span>
             <div class="fit-timer-bar-wrap">
@@ -1797,7 +1805,7 @@
       </div>
     </section>
 
-    <!-- ==================== ⑦ マップをつくろう（左：広々キャンバス、右：統合パネル） ==================== -->
+    <!-- ==================== ⑧ マップをつくろう② ==================== -->
     <section id="screen-maker" class="screen">
       <div class="maker-layout">
         <!-- 左 スペース -->
@@ -1808,10 +1816,10 @@
           </div>
         </div>
 
-        <!-- 右 統合パネル（道路・線路・川・緑地・信号・地図記号をすべて1画面に配置） -->
+        <!-- 右パネル：地形ツールと地図記号 -->
         <div class="super-rect-frame maker-right-wrap">
           <div class="super-rect-body maker-right">
-            <div class="maker-section-label">✏️ 道・線路・川・みどり</div>
+            <div class="maker-section-label">道・線路・川・みどり</div>
             <div class="maker-terrain-grid" id="maker-terrain-grid">
               <button class="maker-terrain-btn active" onclick="selectMakerTerrain('road', '道路', this)">🛣️ 道路</button>
               <button class="maker-terrain-btn" onclick="selectMakerTerrain('rail', '線路', this)">🚃 線路</button>
@@ -1820,7 +1828,9 @@
               <button class="maker-terrain-btn" onclick="selectMakerTerrain('eraser', '消しゴム', this)">🧽 消す</button>
             </div>
 
-            <div class="maker-section-label">🚦 しんごう・地図記号（タップでおく）</div>
+            <div class="maker-section-label">🚦 街のパーツ（タップでおく）</div>
+            <div class="maker-extra-grid" id="maker-extra-grid"></div>
+            <div class="maker-section-label">🗺️ 地図記号（タップでおく）</div>
             <div class="maker-unified-grid" id="maker-unified-grid"></div>
 
             <div class="maker-footer-actions">
@@ -1833,39 +1843,22 @@
       </div>
     </section>
 
-    <!-- ==================== ⑧ ほういじしん ==================== -->
-    <section id="screen-compass" class="screen">
-      <div class="compass-stage">
-        <svg id="compass-svg" viewBox="0 0 600 600" onclick="toggleCompass8Dir()">
-          <circle cx="300" cy="300" r="288" fill="#1e293b" stroke="#0284c7" stroke-width="8" />
-          <circle cx="300" cy="300" r="236" fill="#f8fafc" stroke="#94a3b8" stroke-width="4" />
-          <circle cx="300" cy="300" r="226" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 6" />
-          <g id="compass-marks"></g>
-          <g id="compass-needle" transform="rotate(0 300 300)">
-            <polygon points="300,82 324,300 276,300" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
-            <polygon points="300,518 324,300 276,300" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
-            <circle cx="300" cy="300" r="22" fill="#334155" stroke="#ffffff" stroke-width="4" />
-            <circle cx="300" cy="300" r="7" fill="#f8fafc" />
-          </g>
-        </svg>
-      </div>
-
-      <div class="compass-controls-left">
-        <div class="super-rect-frame compass-info-wrap">
-          <div class="super-rect-body compass-info-card">
-            <div style="color:#0284c7; font-weight:900; margin-bottom:0.3vh;">🧭 使い方</div>
-            ・まわりの黒い<strong>わく</strong>をタップすると<strong>「4方い」⇔「8方い」</strong>が切りかわります。<br>
-            ・センサーつきのタブレットをつくえにおくと赤いはりが北を指します。
+    <section id="screen-maker-mission" class="screen">
+      <div class="mission-header"><div class="mission-title">🗺️ マップをつくろう①</div><div id="mission-stage-name" class="mission-symbol-hint">ステージをえらんでね</div></div>
+      <div class="mission-layout">
+        <div class="super-rect-frame mission-map-wrap"><div class="super-rect-body mission-map-body"><svg id="mission-map" viewBox="0 0 800 520" preserveAspectRatio="none"><text x="400" y="260" text-anchor="middle" font-size="28" font-weight="900" fill="#92400e">右からステージをえらんでね</text></svg></div></div>
+        <div class="super-rect-frame mission-tools-wrap"><div class="super-rect-body mission-tools">
+          <div class="mission-stage-label">ステージをえらぶ</div>
+          <div class="mission-stage-selector"><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(0)">ステージ①</button><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(1)">ステージ②</button><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(2)">ステージ③</button></div>
+          <div id="mission-command-area" class="mission-command-area mission-hidden">
+            <div id="mission-command-card" class="mission-command-card" onclick="toggleMissionCommandFullscreen()">指令カード</div>
+            <div class="mission-command-actions"><button id="mission-next-btn" class="capsule-btn amber" onclick="nextMissionCommand()">つぎの指令</button><button id="mission-answer-btn" class="capsule-btn primary mission-hidden" onclick="showMissionAnswer()">答え</button></div>
+<div class="mission-command-actions"><button class="capsule-btn" onclick="missionUndoPlacement()">↩️ もどす</button><button id="mission-erase-btn" class="capsule-btn mission-erase-btn" onclick="toggleMissionEraseMode()">🧽 消す</button><button class="capsule-btn" onclick="missionClearPlacements()">🗑️ 全消去</button></div>
+                        <div id="mission-symbol-hint" class="mission-symbol-hint">記号を選んで、地図をタップしておこう</div><div id="mission-symbol-grid" class="mission-symbol-grid"></div>
           </div>
-        </div>
-        <div style="display:flex; gap:0.5vw; flex-wrap:wrap;">
-          <button class="capsule-btn" onclick="toggleCompass8Dir()">🔄 方い切りかえ (<span id="compass-dir-label">8方い</span>)</button>
-          <button class="capsule-btn blue" id="btn-compass-sensor" onclick="enableCompassSensor()">📡 センサーON</button>
-        </div>
-        <div id="compass-status" style="font-size:clamp(10px,1vw,14px); font-weight:700; color:#475569;">
-          げんざい：手動モード（ドラッグではりを回せます）
-        </div>
+        </div></div>
       </div>
+      <div id="mission-command-overlay" class="mission-command-overlay" onclick="toggleMissionCommandFullscreen()"><div id="mission-command-full" class="mission-command-full"></div></div>
     </section>
 
     <!-- けっかモーダル（単一枠） -->
@@ -1883,6 +1876,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/mqtt@5.15.2/dist/mqtt.min.js"></script>
   <script>
     /* =====================================================================
        国土地理院 27しゅるいの日本の地図記号データ（忠実SVG）
@@ -2215,10 +2209,15 @@
 
     function openScreen(name) {
       playTone('tap');
+      if (currentScreen === 'battle' && name !== 'battle') {
+        leaveBattleSession();
+        battleMode = 'cpu';
+      }
       cleanupTimers();
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-' + name).classList.add('active');
       document.getElementById('btn-home').style.display = name === 'home' ? 'none' : 'inline-flex';
+      document.getElementById('btn-battle-back').style.display = 'none';
       currentScreen = name;
 
       if (name === 'panel') initPanelScreen();
@@ -2228,7 +2227,7 @@
       if (name === 'fitquiz') startFitQuiz(0);
       if (name === 'randommap') generateRandomMap();
       if (name === 'maker') initMaker();
-      if (name === 'compass') initCompass();
+      if (name === 'maker-mission') initMakerMission();
     }
 
     document.getElementById('btn-home').addEventListener('click', () => openScreen('home'));
@@ -2508,6 +2507,234 @@
     let bcChannel = null;
     let roomCode = '';
     let isHost = false;
+    let battleMqttClient = null;
+    let battleMqttConnected = false;
+    let battleRoomTopic = '';
+    let battlePlayerId = '';
+    let battleHostId = '';
+    let battleRoundId = '';
+    let battleCurrentRoomState = null;
+    let battleHasRoomState = false;
+    let battleJoinSent = false;
+    let battleResolvedRounds = new Set();
+    let battleJoinTimer = null;
+    let battleStatusMessage = '';
+
+    function setBattleConnectionStatus(message) {
+      battleStatusMessage = message;
+      const el = document.getElementById('battle-connection-status');
+      if (el) el.textContent = message;
+    }
+
+    function publishBattleRoomState(state) {
+      battleCurrentRoomState = { ...state, hostId: battlePlayerId, roomCode, hostScore: p1Score, guestScore: p2Score };
+      battleHasRoomState = true;
+      if (battleMqttConnected && battleMqttClient && battleRoomTopic) {
+        battleMqttClient.publish(battleRoomTopic + '/state', JSON.stringify(battleCurrentRoomState), { qos: 1, retain: true });
+      } else if (bcChannel) {
+        bcChannel.postMessage({ type: 'room_state', ...battleCurrentRoomState });
+      }
+    }
+
+    function sendBattleMessage(message) {
+      if (battleMqttConnected && battleMqttClient && battleRoomTopic) {
+        battleMqttClient.publish(battleRoomTopic + '/events', JSON.stringify(message), { qos: 1, retain: false });
+      } else if (bcChannel) {
+        bcChannel.postMessage(message);
+      }
+    }
+
+    function subscribeBattleRoom() {
+      if (!battleMqttClient || !battleMqttConnected || !battleRoomTopic) return;
+      battleMqttClient.subscribe([battleRoomTopic + '/state', battleRoomTopic + '/events'], { qos: 1 });
+      battleMqttClient.publish(battleRoomTopic + '/events', JSON.stringify({ type: 'query', playerId: battlePlayerId }), { qos: 1 });
+      if (isHost && battleCurrentRoomState) publishBattleRoomState(battleCurrentRoomState);
+    }
+
+    function connectBattleMqtt() {
+      if (battleMqttConnected && battleMqttClient) return Promise.resolve(true);
+      if (typeof mqtt === 'undefined') return Promise.resolve(false);
+      const brokers = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+      return new Promise(resolve => {
+        let brokerIndex = 0;
+        let settled = false;
+        const tryBroker = () => {
+          if (brokerIndex >= brokers.length) { settled = true; resolve(false); return; }
+          const broker = brokers[brokerIndex++];
+          setBattleConnectionStatus('通信サーバーへ接続中…');
+          let attemptClient;
+          let timer;
+          let connectedOnce = false;
+          let attemptFailed = false;
+          const failAttempt = () => {
+            if (connectedOnce || settled || attemptFailed) return;
+            attemptFailed = true;
+            clearTimeout(timer);
+            try { attemptClient.end(true); } catch (e) {}
+            tryBroker();
+          };
+          try {
+            attemptClient = mqtt.connect(broker, {
+              clientId: 'mapbattle_' + Math.random().toString(16).slice(2, 12),
+              connectTimeout: 6000,
+              reconnectPeriod: 2500,
+              clean: true
+            });
+            battleMqttClient = attemptClient;
+            timer = setTimeout(failAttempt, 7000);
+            attemptClient.on('connect', () => {
+              connectedOnce = true;
+              clearTimeout(timer);
+              settled = true;
+              battleMqttConnected = true;
+              setBattleConnectionStatus('オンライン通信に接続しました。相手を待っています。');
+              attemptClient.subscribe([battleRoomTopic + '/state', battleRoomTopic + '/events'], { qos: 1 }, () => {
+                attemptClient.publish(battleRoomTopic + '/events', JSON.stringify({ type: 'query', playerId: battlePlayerId }), { qos: 1 });
+                battleJoinTimer = setTimeout(() => {
+                  if (!battleHasRoomState && battleMode === 'online') {
+                    isHost = true;
+                    battleHostId = battlePlayerId;
+                    setBattleConnectionStatus('ルームを作りました。相手が入るのを待っています。');
+                    publishBattleRoomState({ type: 'room_state', status: 'waiting' });
+                  }
+                }, 1800 + Math.random() * 900);
+              });
+              resolve(true);
+            });
+            attemptClient.on('message', (topic, payload) => {
+              if (topic === battleRoomTopic + '/state') {
+                try { handleBattleMessage(JSON.parse(payload.toString()), 'mqtt-state'); } catch (e) {}
+              } else if (topic === battleRoomTopic + '/events') {
+                try { handleBattleMessage(JSON.parse(payload.toString()), 'mqtt-event'); } catch (e) {}
+              }
+            });
+            attemptClient.on('reconnect', () => {
+              battleMqttConnected = false;
+              setBattleConnectionStatus('通信が切れました。再接続しています…');
+            });
+            attemptClient.on('close', () => {
+              battleMqttConnected = false;
+              if (battleMode === 'online') setBattleConnectionStatus('通信が切れました。再接続しています…');
+            });
+            attemptClient.on('error', () => {
+              if (!connectedOnce) failAttempt();
+            });
+          } catch (e) { failAttempt(); }
+        };
+        tryBroker();
+      });
+    }
+
+    function handleBattleMessage(message, source = 'local') {
+      if (!message || battleMode !== 'online') return;
+      if (message.type === 'hello') {
+        if (battleMqttConnected || !message.playerId || message.playerId === battlePlayerId) return;
+        const peerIsHost = battlePlayerId.localeCompare(message.playerId) < 0;
+        isHost = peerIsHost;
+        battleHostId = peerIsHost ? battlePlayerId : message.playerId;
+        battleHasRoomState = true;
+        if (isHost) {
+          publishBattleRoomState({ type: 'room_state', status: 'waiting' });
+          if (!battleRoundId) startOnlineRoundAsHost();
+        } else if (!battleJoinSent) {
+          battleJoinSent = true;
+          sendBattleMessage({ type: 'join', playerId: battlePlayerId });
+        }
+        return;
+      }
+      if (message.type === 'room_state' || (source === 'mqtt-state' && message.status)) {
+        if (message.hostId === battlePlayerId) return;
+        battleHasRoomState = true;
+        battleHostId = message.hostId || battleHostId;
+        isHost = false;
+        if (message.status === 'waiting') {
+          setBattleConnectionStatus('相手のルームにつながりました。対戦開始を待っています。');
+          if (!battleJoinSent) {
+            battleJoinSent = true;
+            sendBattleMessage({ type: 'join', playerId: battlePlayerId });
+          }
+        } else if (message.status === 'round') {
+          if (Number.isFinite(message.guestScore)) p1Score = message.guestScore;
+          if (Number.isFinite(message.hostScore)) p2Score = message.hostScore;
+          updateBattleScoreUI();
+          if (message.roundId !== battleRoundId) {
+            const target = MAP_SYMBOLS.find(item => item.id === message.targetId);
+            const choices = (message.choiceIds || []).map(id => MAP_SYMBOLS.find(item => item.id === id)).filter(Boolean);
+            if (target && choices.length) {
+              battleRoundId = message.roundId;
+              renderBattleRound(target, choices);
+            }
+          }
+        } else if (message.status === 'result') {
+          battleRoundId = message.roundId || battleRoundId;
+          resolveOnlineRound(message.winnerId, message.roundId, { hostScore: message.hostScore, guestScore: message.guestScore });
+        }
+        return;
+      }
+      if (message.type === 'query' && isHost && battleCurrentRoomState) {
+        publishBattleRoomState(battleCurrentRoomState);
+        return;
+      }
+      if (message.type === 'join' && isHost) {
+        if (battleCurrentRoomState && battleCurrentRoomState.status === 'round') publishBattleRoomState(battleCurrentRoomState);
+        else startOnlineRoundAsHost();
+        return;
+      }
+      if (message.type === 'tap' && isHost && message.playerId !== battlePlayerId && message.roundId === battleRoundId && !battleLocked) {
+        battleLocked = true;
+        const result = { type: 'round_result', roundId: battleRoundId, winnerId: message.playerId };
+        sendBattleMessage(result);
+        resolveOnlineRound(result.winnerId, result.roundId);
+        return;
+      }
+      if (message.type === 'round_result') resolveOnlineRound(message.winnerId, message.roundId);
+    }
+
+    function resolveOnlineRound(winnerId, roundId, scoreState = null) {
+      if (scoreState && Number.isFinite(scoreState.hostScore) && Number.isFinite(scoreState.guestScore)) {
+        if (isHost) { p1Score = scoreState.hostScore; p2Score = scoreState.guestScore; }
+        else { p1Score = scoreState.guestScore; p2Score = scoreState.hostScore; }
+        updateBattleScoreUI();
+      }
+      if (!roundId || roundId !== battleRoundId || battleResolvedRounds.has(roundId)) return;
+      battleResolvedRounds.add(roundId);
+      battleLocked = true;
+      const localWon = winnerId === battlePlayerId;
+      if (!scoreState) { if (localWon) p1Score++; else p2Score++; }
+      updateBattleScoreUI();
+      if (isHost) publishBattleRoomState({ type: 'room_state', status: 'result', roundId, winnerId });
+      playTone(localWon ? 'correct' : 'wrong');
+      showRoundBanner(localWon ? '⭕ あなたが先取！ +1点' : 'あいてが先におした！', localWon ? '#0284c7' : '#e11d48', () => {
+        if (p1Score >= 5) {
+          playTone('fanfare');
+          showModal('🏆 あなたの勝ち！', 'おめでとう！5本先取でしょうりしました！', initBattleSetup);
+        } else if (p2Score >= 5) {
+          showModal('😢 ざんねん…', 'あいての勝ち！もういちどちょうせんしよう！', initBattleSetup);
+        } else if (isHost) startOnlineRoundAsHost();
+      });
+    }
+
+    function leaveBattleSession() {
+      if (battleJoinTimer) { clearTimeout(battleJoinTimer); battleJoinTimer = null; }
+      const oldClient = battleMqttClient;
+      if (isHost && battleMqttConnected && oldClient && battleRoomTopic) {
+        oldClient.publish(battleRoomTopic + '/state', '', { qos: 1, retain: true }, () => oldClient.end(true));
+      } else if (oldClient) {
+        try { oldClient.end(true); } catch (e) {}
+      }
+      if (bcChannel) { bcChannel.close(); bcChannel = null; }
+      battleMqttClient = null;
+      battleMqttConnected = false;
+      battleRoomTopic = '';
+      roomCode = '';
+      isHost = false;
+      battleHostId = '';
+      battleRoundId = '';
+      battleCurrentRoomState = null;
+      battleHasRoomState = false;
+      battleJoinSent = false;
+      battleResolvedRounds = new Set();
+    }
 
     function updateBattleScoreUI() {
       const p1Dots = document.getElementById('p1-dots');
@@ -2528,6 +2755,9 @@
 
     function initBattleSetup() {
       cleanupTimers();
+      leaveBattleSession();
+      battleMode = 'cpu';
+      document.getElementById('btn-battle-back').style.display = 'none';
       p1Score = 0;
       p2Score = 0;
       updateBattleScoreUI();
@@ -2544,9 +2774,9 @@
                 <div style="font-size:clamp(16px,1.8vw,24px); font-weight:900;">コンピュータたいせん</div>
                 <div style="font-size:clamp(11px,1.1vw,15px); color:#475569; font-weight:700;">つよさをえらんで今すぐ勝負！</div>
                 <div style="display:flex; gap:0.6vw; margin-top:0.5vh;">
-                  <button class="capsule-btn primary" onclick="startCpuBattle(2400, 'CPU(よわい)')">よわい</button>
-                  <button class="capsule-btn blue" onclick="startCpuBattle(1450, 'CPU(ふつう)')">ふつう</button>
-                  <button class="capsule-btn orange" onclick="startCpuBattle(850, 'CPU(つよい)')">つよい</button>
+                  <button class="capsule-btn primary" onclick="startCpuBattle(3200, 'CPU(よわい)')">よわい</button>
+                  <button class="capsule-btn blue" onclick="startCpuBattle(2400, 'CPU(ふつう)')">ふつう</button>
+                  <button class="capsule-btn orange" onclick="startCpuBattle(1450, 'CPU(つよい)')">つよい</button>
                 </div>
               </div>
             </div>
@@ -2557,7 +2787,7 @@
                 <div style="font-size:clamp(16px,1.8vw,24px); font-weight:900;">つうしんたいせん（ルーム）</div>
                 <div style="font-size:clamp(11px,1.1vw,15px); color:#475569; font-weight:700;">同じルーム番号で友だちと早おし！</div>
                 <div style="display:flex; gap:0.6vw; align-items:center; margin-top:0.5vh;">
-                  <input id="room-input" type="text" maxlength="4" placeholder="1234" value="1234"
+                  <input id="room-input" type="text" inputmode="numeric" maxlength="4" placeholder="1234" value=""
                     style="width:6.5vw; text-align:center; font-size:clamp(14px,1.5vw,22px); font-weight:900; padding:0.5vh; border:2.5px solid #cbd5e1; border-radius:9999px;" />
                   <button class="capsule-btn orange" onclick="joinOnlineRoom()">ルーム入室</button>
                 </div>
@@ -2569,6 +2799,8 @@
     }
 
     function startCpuBattle(ms, label) {
+      leaveBattleSession();
+      document.getElementById('btn-battle-back').style.display = 'inline-flex';
       playTone('tap');
       battleMode = 'cpu';
       cpuSpeedMs = ms;
@@ -2579,11 +2811,25 @@
       nextBattleRound();
     }
 
-    function joinOnlineRoom() {
+    async function joinOnlineRoom() {
       playTone('tap');
-      const code = (document.getElementById('room-input').value || '1234').trim();
+      document.getElementById('btn-battle-back').style.display = 'none';
+      const code = (document.getElementById('room-input').value || '').replace(/\D/g, '').slice(0, 4);
+      if (code.length !== 4) {
+        showModal('ルーム番号を入力', '4けたの数字を入力してください。', initBattleSetup);
+        return;
+      }
       roomCode = code;
       battleMode = 'online';
+      battlePlayerId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      battleRoomTopic = 'map-symbol-land/battle/v1/room/' + roomCode;
+      battleHostId = '';
+      battleRoundId = '';
+      battleCurrentRoomState = null;
+      battleHasRoomState = false;
+      battleJoinSent = false;
+      battleResolvedRounds = new Set();
+      isHost = false;
       p1Score = 0;
       p2Score = 0;
       document.getElementById('p2-label').textContent = 'ともだち';
@@ -2592,33 +2838,7 @@
       if (bcChannel) bcChannel.close();
       if ('BroadcastChannel' in window) {
         bcChannel = new BroadcastChannel('map_battle_' + roomCode);
-        bcChannel.onmessage = (ev) => {
-          const msg = ev.data;
-          if (msg.type === 'hello') {
-            isHost = true;
-            bcChannel.postMessage({ type: 'start_match' });
-            startOnlineRoundAsHost();
-          } else if (msg.type === 'start_match') {
-            isHost = false;
-          } else if (msg.type === 'round_data') {
-            renderBattleRound(msg.target, msg.choices);
-          } else if (msg.type === 'opponent_scored') {
-            if (!battleLocked) {
-              battleLocked = true;
-              playTone('wrong');
-              p2Score++;
-              updateBattleScoreUI();
-              showRoundBanner('あいてが先におした！', '#e11d48', () => {
-                if (p2Score >= 5) {
-                  showModal('😢 ざんねん…', 'あいての勝ち！もういちどちょうせんしよう！', initBattleSetup);
-                } else if (isHost) {
-                  startOnlineRoundAsHost();
-                }
-              });
-            }
-          }
-        };
-        bcChannel.postMessage({ type: 'hello' });
+        bcChannel.onmessage = ev => handleBattleMessage(ev.data);
       }
 
       const arena = document.getElementById('battle-arena');
@@ -2626,22 +2846,38 @@
         <div style="text-align:center; display:flex; flex-direction:column; gap:1.5vh; align-items:center;">
           <div style="font-size:clamp(18px,2.2vw,32px); font-weight:900; color:#e11d48;">📡 ルーム「${roomCode}」でたいき中…</div>
           <div style="font-size:clamp(13px,1.3vw,18px); color:#475569; font-weight:700;">
-            べつのタブまたは画面で同じルーム番号「${roomCode}」に入るとたいせんが始まります！
+            もう1人も同じ4けたの番号を入力してください。
           </div>
+          <div id="battle-connection-status" style="font-size:clamp(12px,1.1vw,16px); color:#475569; font-weight:900;">通信サーバーへ接続しています…</div>
           <div style="display:flex; gap:1vw; margin-top:1vh;">
-            <button class="capsule-btn blue" onclick="startCpuBattle(1450, 'CPU(ふつう)')">🤖 ひとりCPUたいせんに切りかえ</button>
-            <button class="capsule-btn" onclick="initBattleSetup()">もどる</button>
+            <button class="capsule-btn blue" onclick="startCpuBattle(2400, 'CPU(ふつう)')">🤖 ひとりCPUたいせんに切りかえ</button>
           </div>
         </div>
       `;
+      const connected = await connectBattleMqtt();
+      if (battleMode !== 'online' || roomCode !== code) return;
+      if (connected) {
+        setBattleConnectionStatus(battleStatusMessage || '相手を探しています…');
+      } else {
+        setBattleConnectionStatus('オンライン通信に接続できません。別のPCとは対戦できません。');
+        bcChannel?.postMessage({ type: 'hello', playerId: battlePlayerId });
+        battleJoinTimer = setTimeout(() => {
+          if (!battleHasRoomState && battleMode === 'online') {
+            isHost = true;
+            battleHostId = battlePlayerId;
+            publishBattleRoomState({ type: 'room_state', status: 'waiting' });
+            setBattleConnectionStatus('同じPCの別タブからの接続を待っています。');
+          }
+        }, 1600);
+      }
     }
 
     function startOnlineRoundAsHost() {
       const pool = shuffle(MAP_SYMBOLS).slice(0, 5);
       const target = pool[Math.floor(Math.random() * 5)];
-      if (bcChannel) {
-        bcChannel.postMessage({ type: 'round_data', target, choices: pool });
-      }
+      battleRoundId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      battleResolvedRounds.delete(battleRoundId);
+      publishBattleRoomState({ type: 'room_state', status: 'round', roundId: battleRoundId, targetId: target.id, choiceIds: pool.map(item => item.id) });
       renderBattleRound(target, pool);
     }
 
@@ -2675,6 +2911,7 @@
       battleChoices = choices;
       battleLocked = false;
 
+      document.getElementById('btn-battle-back').style.display = 'inline-flex';
       const arena = document.getElementById('battle-arena');
       arena.innerHTML = `
         <div class="super-rect-frame battle-prompt-box-wrap">
@@ -2701,12 +2938,27 @@
       if (sym.id === battleTarget.id) {
         battleLocked = true;
         if (cpuTimeout) clearTimeout(cpuTimeout);
+        if (battleMode === 'online') {
+          if (isHost) {
+            const result = { type: 'round_result', roundId: battleRoundId, winnerId: battlePlayerId };
+            sendBattleMessage(result);
+            resolveOnlineRound(result.winnerId, result.roundId);
+          } else {
+            sendBattleMessage({ type: 'tap', roundId: battleRoundId, playerId: battlePlayerId });
+            setBattleConnectionStatus('こたえを送りました。勝敗の確定を待っています…');
+            const waitingRound = battleRoundId;
+            setTimeout(() => {
+              if (battleMode === 'online' && battleRoundId === waitingRound && battleLocked && !battleResolvedRounds.has(waitingRound)) {
+                battleLocked = false;
+                setBattleConnectionStatus('応答がありません。通信状態とルーム番号を確認してください。');
+              }
+            }, 7000);
+          }
+          return;
+        }
         playTone('correct');
         p1Score++;
         updateBattleScoreUI();
-        if (battleMode === 'online' && bcChannel) {
-          bcChannel.postMessage({ type: 'opponent_scored' });
-        }
         showRoundBanner('⭕ あなたが先取！ +1点', '#0284c7', () => {
           if (p1Score >= 5) {
             playTone('fanfare');
@@ -2877,7 +3129,7 @@
 
       const stage = FIT_STAGES[fitStageIdx];
       const fitRoundSlots = makeFitRoundSlots(stage, fitStageIdx);
-      document.getElementById('fit-stage-title').textContent = `🗺️ 地図あてはめクイズ（${stage.title}）`;
+      document.getElementById('fit-stage-title').textContent = `地図あてはめクイズ（ステージ${stageIdx + 1}）`;
       document.getElementById('fit-map-svg').innerHTML = stage.bgSvg;
       document.getElementById('fit-time-text').textContent = '30';
       const bar = document.getElementById('fit-timer-bar');
@@ -3098,12 +3350,13 @@
 
       let content = layout.bgSvg;
 
-      rmapPlacements.forEach(p => {
+      rmapPlacements.forEach((p, i) => {
         content += `
-          <g transform="translate(${p.x - 36}, ${p.y - 34})">
+          <g class="rmap-symbol-choice" role="button" tabindex="0" onclick="handleRandomMapSymbolTap(${i}, this)" transform="translate(${p.x - 36}, ${p.y - 34})">
             <rect x="0" y="0" width="72" height="68" rx="16" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
             <svg x="13" y="5" width="46" height="44" viewBox="0 0 100 100">${p.sym.svg.replace(/<svg[^>]*>|<\/svg>/g, '')}</svg>
             <text class="rmap-symbol-label" x="36" y="61" text-anchor="middle" font-size="11" font-weight="900" fill="#1e293b">${p.sym.shortName}</text>
+            <circle class="rmap-correct-mark" cx="36" cy="34" r="39" fill="none" stroke="#dc2626" stroke-width="5" display="none" pointer-events="none"/>
           </g>
         `;
       });
@@ -3141,22 +3394,26 @@
           if (Math.abs(dy) < 45 && dx > 120 && dx < 360) {
             rmapQuestions.push({
               q: `💬 「${a.sym.shortName}」の【東】には何がありますか？`,
-              a: `こたえ：${b.sym.shortName}`
+              a: b.sym.shortName,
+              answerIndex: j
             });
           } else if (Math.abs(dy) < 45 && dx < -120 && dx > -360) {
             rmapQuestions.push({
               q: `💬 「${a.sym.shortName}」の【西】には何がありますか？`,
-              a: `こたえ：${b.sym.shortName}`
+              a: b.sym.shortName,
+              answerIndex: j
             });
           } else if (Math.abs(dx) < 45 && dy > 90 && dy < 230) {
             rmapQuestions.push({
               q: `💬 「${a.sym.shortName}」の【南】には何がありますか？`,
-              a: `こたえ：${b.sym.shortName}`
+              a: b.sym.shortName,
+              answerIndex: j
             });
           } else if (Math.abs(dx) < 45 && dy < -90 && dy > -230) {
             rmapQuestions.push({
               q: `💬 「${a.sym.shortName}」の【北】には何がありますか？`,
-              a: `こたえ：${b.sym.shortName}`
+              a: b.sym.shortName,
+              answerIndex: j
             });
           }
         }
@@ -3164,7 +3421,8 @@
       if (rmapQuestions.length === 0) {
         rmapQuestions.push({
           q: `💬 「${rmapPlacements[0].sym.shortName}」から見て、「${rmapPlacements[1].sym.shortName}」はどの方いにありますか？`,
-          a: `こたえ：地図の方いを見て考えよう`
+          a: rmapPlacements[1].sym.shortName,
+          answerIndex: 1
         });
       }
       rmapQuestions = shuffle(rmapQuestions);
@@ -3177,11 +3435,29 @@
       rmapQuestionIdx = (rmapQuestionIdx + 1) % rmapQuestions.length;
       document.getElementById('rmap-question').textContent = rmapQuestions[rmapQuestionIdx].q;
       document.getElementById('rmap-answer').textContent = '👀 こたえ';
+      document.querySelectorAll('#rmap-svg .rmap-correct-mark').forEach(mark => mark.setAttribute('display', 'none'));
+      document.querySelectorAll('#rmap-svg .rmap-symbol-choice rect').forEach(rect => rect.setAttribute('stroke', '#94a3b8'));
     }
 
     function revealRandomAnswer() {
-      playTone('correct');
       if (rmapQuestionIdx < 0 || rmapQuestions.length === 0) return;
+      playTone('tap');
+      document.getElementById('rmap-answer').textContent = rmapQuestions[rmapQuestionIdx].a;
+    }
+
+    function handleRandomMapSymbolTap(index, group) {
+      if (rmapQuestionIdx < 0 || !rmapQuestions[rmapQuestionIdx]) return;
+      if (index !== rmapQuestions[rmapQuestionIdx].answerIndex) {
+        playTone('wrong');
+        return;
+      }
+      const mark = group.querySelector('.rmap-correct-mark');
+      const badgeFrame = group.querySelector('rect');
+      if (badgeFrame) badgeFrame.setAttribute('stroke', 'none');
+      if (mark && mark.getAttribute('display') !== 'inline') {
+        mark.setAttribute('display', 'inline');
+        playTone('correct');
+      }
       document.getElementById('rmap-answer').textContent = rmapQuestions[rmapQuestionIdx].a;
     }
 
@@ -3191,6 +3467,182 @@
       document.getElementById("btn-rmap-label-toggle").textContent = "🏷️ 文字ひょうじ：" + (rmapShowLabels ? "ON" : "OFF");
       document.getElementById("rmap-svg").classList.toggle("hide-labels", !rmapShowLabels);
     }
+
+
+    const MISSION_STAGES = [{"title":"まちの交差点","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><rect x=\"25\" y=\"24\" width=\"180\" height=\"112\" rx=\"24\" fill=\"#bbf7d0\"/><text x=\"115\" y=\"82\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">公園</text><circle cx=\"65\" cy=\"52\" r=\"12\" fill=\"#16a34a\"/><circle cx=\"165\" cy=\"112\" r=\"12\" fill=\"#16a34a\"/><path d=\"M0 185H800M0 330H800M300 0V520M570 0V520\" stroke=\"#94a3b8\" stroke-width=\"30\" stroke-linecap=\"round\"/><path d=\"M0 185H800M0 330H800M300 0V520M570 0V520\" stroke=\"#ffffff\" stroke-width=\"23\" stroke-linecap=\"round\"/><path d=\"M0 500L800 197\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 500L800 197\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><path d=\"M485 520Q610 420 800 365\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"38\"/><path d=\"M636 407l18 36M648 401l18 36\" stroke=\"#92400e\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"447\" y=\"297\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"486\" y=\"324\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(300 185)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><g transform=\"translate(680 80)\"><circle r=\"20\" fill=\"#22c55e\"/><rect x=\"-5\" y=\"18\" width=\"10\" height=\"23\" fill=\"#92400e\"/></g><g transform=\"translate(740 120)\"><circle r=\"17\" fill=\"#22c55e\"/><rect x=\"-4\" y=\"15\" width=\"8\" height=\"20\" fill=\"#92400e\"/></g>","commands":[{"id":"hospital","x":380,"y":380,"text":"病院：交番の南東で、駅の南西に置く。"},{"id":"library","x":460,"y":100,"text":"図書館：公園の東、信号の北東に置く。"},{"id":"shrine","x":100,"y":260,"text":"神社：公園の南で、交番の西にある道ぞいに置く。"},{"id":"factory","x":340,"y":60,"text":"工場：信号の北で、駅の北西にある道の近くに置く。"},{"id":"city_hall","x":580,"y":380,"text":"市役所：病院の東で、川岸より北に置く。"},{"id":"fire_station","x":620,"y":260,"text":"消防署：駅の東で、信号の南東にある道の近くに置く。"},{"id":"school","x":260,"y":100,"text":"学校：公園の東、信号の北西に置く。"},{"id":"museum","x":700,"y":380,"text":"博物館：駅の東で、線路の南側に置く。"},{"id":"post_office","x":460,"y":460,"text":"郵便局：橋の西で、川の北側に置く。"},{"id":"temple","x":60,"y":380,"text":"寺：公園の南で、交番の西にある道の南側に置く。"}],"initialSymbols":[{"id":"koban","x":220,"y":240},{"id":"museum","x":460,"y":220},{"id":"post_office","x":100,"y":240},{"id":"high_school","x":700,"y":250},{"id":"rice_field","x":370,"y":260}]},{"title":"山と森の村","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><rect x=\"575\" y=\"30\" width=\"195\" height=\"120\" rx=\"28\" fill=\"#bbf7d0\"/><text x=\"670\" y=\"90\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">森</text><circle cx=\"620\" cy=\"55\" r=\"13\" fill=\"#16a34a\"/><circle cx=\"730\" cy=\"125\" r=\"13\" fill=\"#16a34a\"/><path d=\"M0 250Q190 210 385 255T800 235\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"38\"/><path d=\"M0 135H800M220 0V520M575 0V520\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 135H800M220 0V520M575 0V520\" stroke=\"#fff\" stroke-width=\"21\"/><path d=\"M0 360H800\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 360H800\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><path d=\"M410 243V281M430 243V281\" stroke=\"#92400e\" stroke-width=\"7\"/><rect x=\"190\" y=\"341\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"229\" y=\"368\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(420 135)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><path d=\"M20 173L100 33l80 140M110 173L185 53l75 120\" fill=\"#d9f99d\" stroke=\"#65a30d\" stroke-width=\"5\"/><text x=\"140\" y=\"133\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#365314\">山</text>","commands":[{"id":"hospital","x":380,"y":460,"text":"病院：交番の南で、線路ぞいの北がわに置く。"},{"id":"shrine","x":500,"y":180,"text":"神社：森の西で、川の北側に置く。"},{"id":"temple","x":300,"y":420,"text":"寺：山の東で、駅の南に置く。"},{"id":"library","x":700,"y":420,"text":"図書館：学校の東で、森の南に置く。"},{"id":"factory","x":460,"y":420,"text":"工場：駅の東で、線路ぞいの南がわに置く。"},{"id":"fire_station","x":300,"y":180,"text":"消防署：山の東、川の北側に置く。"},{"id":"city_hall","x":300,"y":460,"text":"市役所：山の東で、駅の南西に置く。"},{"id":"post_office","x":300,"y":60,"text":"郵便局：山の東で、川の北にある道の近くに置く。"},{"id":"high_school","x":580,"y":460,"text":"高等学校：学校の東で、線路ぞいの南がわに置く。"},{"id":"museum","x":700,"y":180,"text":"博物館：川の北で、学校と森の間に置く。"}],"initialSymbols":[{"id":"koban","x":340,"y":205},{"id":"school","x":490,"y":310},{"id":"post_office","x":680,"y":195},{"id":"lighthouse","x":100,"y":300},{"id":"rice_field","x":700,"y":300}]},{"title":"海辺と港の町","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><path d=\"M0 420Q230 400 440 420T800 410V520H0Z\" fill=\"#bae6fd\"/><path d=\"M0 420Q230 400 440 420T800 410\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"5\"/><rect x=\"35\" y=\"205\" width=\"170\" height=\"110\" rx=\"24\" fill=\"#bbf7d0\"/><text x=\"120\" y=\"265\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">公園</text><path d=\"M0 175H800M250 0V340M560 0V340\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 175H800M250 0V340M560 0V340\" stroke=\"#fff\" stroke-width=\"21\"/><path d=\"M0 340H800\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 340H800\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><rect x=\"390\" y=\"321\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"429\" y=\"348\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(330 175)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><g transform=\"translate(700 85)\"><circle r=\"20\" fill=\"#22c55e\"/><rect x=\"-5\" y=\"18\" width=\"10\" height=\"23\" fill=\"#92400e\"/></g><path d=\"M0 230H800M0 285H800\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 230H800M0 285H800\" stroke=\"#fff\" stroke-width=\"21\"/>","commands":[{"id":"lighthouse","x":700,"y":380,"text":"灯台：海岸のすぐ北で、駅の東に置く。"},{"id":"port","x":60,"y":380,"text":"港：海岸のすぐ北で、公園の南西に置く。"},{"id":"high_school","x":500,"y":100,"text":"高等学校：駅の北で、工場の東に置く。"},{"id":"museum","x":220,"y":100,"text":"博物館：公園の北で、図書館の西に置く。"},{"id":"hospital","x":620,"y":380,"text":"病院：交番の南で、駅の東に置く。"},{"id":"post_office","x":740,"y":220,"text":"郵便局：駅の東で、交番の東にある道ぞいに置く。"},{"id":"fire_station","x":780,"y":100,"text":"消防署：工場の東で、信号の北東に置く。"},{"id":"city_hall","x":180,"y":100,"text":"市役所：公園の北で、図書館の西に置く。"},{"id":"shrine","x":300,"y":380,"text":"神社：駅の西で、信号の南に置く。"},{"id":"temple","x":460,"y":380,"text":"寺：駅の南で、工場の南東に置く。"}],"initialSymbols":[{"id":"factory","x":400,"y":115},{"id":"koban","x":620,"y":220},{"id":"library","x":300,"y":115},{"id":"school","x":100,"y":100},{"id":"rice_field","x":520,"y":300}]}];const MISSION_CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
+    let missionStageIndex = -1;
+    let missionCommandIndex = 0;
+    let missionSelectedSymbol = null;
+    let missionPlacements = [];
+    let missionAnswerShown = false;
+    let missionEraseMode = false;
+
+    function initMakerMission() {
+      missionStageIndex = -1;
+      missionCommandIndex = 0;
+      missionSelectedSymbol = null;
+      missionPlacements = [];
+      missionAnswerShown = false;
+      setMissionEraseMode(false);
+      document.getElementById("mission-command-overlay").classList.remove("active");
+      document.getElementById("mission-command-area").classList.add("mission-hidden");
+      document.getElementById("mission-stage-name").textContent = "ステージをえらんでね";
+      document.getElementById("mission-map").innerHTML = "<text x='400' y='260' text-anchor='middle' font-size='28' font-weight='900' fill='#92400e'>右からステージをえらんでね</text>";
+      document.querySelectorAll(".mission-stage-btn").forEach(btn => btn.classList.remove("active"));
+    }
+
+    function selectMissionStage(index) {
+      playTone("tap");
+      missionStageIndex = index;
+      missionCommandIndex = 0;
+      missionSelectedSymbol = null;
+      missionPlacements = (MISSION_STAGES[index].initialSymbols || []).map(item => ({ ...item, fixed: true }));
+      missionAnswerShown = false;
+      setMissionEraseMode(false);
+      document.getElementById("mission-stage-name").textContent = MISSION_STAGES[index].title;
+      document.getElementById("mission-command-area").classList.remove("mission-hidden");
+      document.querySelectorAll(".mission-stage-btn").forEach((btn, i) => btn.classList.toggle("active", i === index));
+      const answerButton = document.getElementById("mission-answer-btn");
+      answerButton.classList.add("mission-hidden");
+      answerButton.textContent = "答え";
+      answerButton.disabled = false;
+      buildMissionSymbolGrid();
+      renderMissionMap();
+      updateMissionCommand();
+    }
+
+    function buildMissionSymbolGrid() {
+      const grid = document.getElementById("mission-symbol-grid");
+      grid.innerHTML = "";
+      MAP_SYMBOLS.forEach(sym => {
+        const tile = document.createElement("div");
+        tile.className = "mission-symbol-tile";
+        tile.title = sym.shortName;
+        tile.innerHTML = "<div>" + sym.svg + "</div>";
+        tile.onclick = () => {
+          setMissionEraseMode(false);
+          missionSelectedSymbol = sym;
+          document.querySelectorAll(".mission-symbol-tile").forEach(el => el.classList.remove("active"));
+          tile.classList.add("active");
+        };
+        grid.appendChild(tile);
+      });
+    }
+
+    function updateMissionCommand() {
+      if (missionStageIndex < 0) return;
+      const command = MISSION_STAGES[missionStageIndex].commands[missionCommandIndex];
+      const text = "指令" + MISSION_CIRCLED[missionCommandIndex] + String.fromCharCode(10) + command.text;
+      document.getElementById("mission-command-card").textContent = text;
+      document.getElementById("mission-command-full").textContent = text;
+      const isLast = missionCommandIndex === 9;
+      document.getElementById("mission-next-btn").classList.toggle("mission-hidden", isLast);
+      document.getElementById("mission-answer-btn").classList.toggle("mission-hidden", !isLast);
+    }
+
+    function nextMissionCommand() {
+      if (missionCommandIndex >= 9) return;
+      playTone("tap");
+      missionCommandIndex += 1;
+      updateMissionCommand();
+    }
+
+    function toggleMissionCommandFullscreen() {
+      if (missionStageIndex < 0) return;
+      document.getElementById("mission-command-overlay").classList.toggle("active");
+    }
+
+    function renderMissionMap() {
+      if (missionStageIndex < 0) return;
+      const svg = document.getElementById("mission-map");
+      let content = MISSION_STAGES[missionStageIndex].baseSvg;
+      const mapRect = svg.getBoundingClientRect();
+      const compassYScale = mapRect.width > 0 && mapRect.height > 0 ? (mapRect.width / 800) / (mapRect.height / 520) : 1;
+      content += '<g transform="translate(760 54) scale(0.666667 ' + (0.666667 * compassYScale) + ')"><circle cx="0" cy="0" r="38" fill="#ffffff" stroke="#334155" stroke-width="2.5"/><line x1="-26" y1="0" x2="26" y2="0" stroke="#94a3b8" stroke-width="1.5"/><polygon points="0,-24 6,0 -6,0" fill="#ef4444"/><polygon points="0,24 6,0 -6,0" fill="#cbd5e1"/><text x="0" y="-26" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">北</text><text x="30" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">東</text><text x="0" y="34" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">南</text><text x="-30" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">西</text></g>';
+      missionPlacements.forEach(item => {
+        const sym = MAP_SYMBOLS.find(entry => entry.id === item.id);
+        if (!sym) return;
+        content += '<svg x="' + (item.x - 22) + '" y="' + (item.y - 22) + '" width="44" height="44" viewBox="0 0 100 100">' +
+          sym.svg.slice(sym.svg.indexOf(">") + 1, sym.svg.lastIndexOf("</svg>")) + "</svg>";
+      });
+      svg.innerHTML = content;
+    }
+
+    function placeMissionSymbol(event) {
+      if (missionStageIndex < 0 || missionAnswerShown) return;
+      const svg = document.getElementById("mission-map");
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const local = point.matrixTransform(svg.getScreenCTM().inverse());
+      if (missionEraseMode) {
+        let nearestIndex = -1;
+        let nearestDistance = 34;
+        missionPlacements.forEach((item, index) => {
+          const distance = Math.hypot(item.x - local.x, item.y - local.y);
+          if (!item.fixed && distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
+        });
+        if (nearestIndex >= 0) {
+          missionPlacements.splice(nearestIndex, 1);
+          playTone("tap");
+          renderMissionMap();
+        }
+        return;
+      }
+      if (!missionSelectedSymbol) return;
+      missionPlacements.push({ id: missionSelectedSymbol.id, x: local.x, y: local.y });
+      playTone("tap");
+      renderMissionMap();
+    }
+
+    function setMissionEraseMode(enabled) {
+      missionEraseMode = enabled;
+      const button = document.getElementById("mission-erase-btn");
+      if (button) {
+        button.classList.toggle("active", enabled);
+        button.textContent = enabled ? "🧽 消す中" : "🧽 消す";
+      }
+      const hint = document.getElementById("mission-symbol-hint");
+      if (hint) hint.textContent = enabled ? "消すモード：地図の記号をタップして消す" : "記号を選んで、地図をタップしておこう";
+    }
+
+    function toggleMissionEraseMode() {
+      if (missionStageIndex < 0 || missionAnswerShown) return;
+      missionSelectedSymbol = null;
+      document.querySelectorAll(".mission-symbol-tile").forEach(tile => tile.classList.remove("active"));
+      setMissionEraseMode(!missionEraseMode);
+    }
+    function missionUndoPlacement() {
+      if (!missionPlacements.length || missionAnswerShown) return;
+      const undoIndex = missionPlacements.map(item => !item.fixed).lastIndexOf(true);
+      if (undoIndex < 0) return;
+      missionPlacements.splice(undoIndex, 1);
+      renderMissionMap();
+    }
+
+    function missionClearPlacements() {
+      if (missionAnswerShown) return;
+      missionPlacements = missionPlacements.filter(item => item.fixed);
+      renderMissionMap();
+    }
+
+    function showMissionAnswer() {
+      if (missionStageIndex < 0) return;
+      playTone("correct");
+      setMissionEraseMode(false);
+      missionPlacements = [
+        ...(MISSION_STAGES[missionStageIndex].initialSymbols || []).map(item => ({ ...item, fixed: true })),
+        ...MISSION_STAGES[missionStageIndex].commands.map(command => ({ id: command.id, x: command.x, y: command.y }))
+      ];
+      missionAnswerShown = true;
+      document.getElementById("mission-next-btn").classList.add("mission-hidden");
+      document.getElementById("mission-answer-btn").textContent = "答えを表示中";
+      document.getElementById("mission-answer-btn").disabled = true;
+      renderMissionMap();
+    }
+
+    document.getElementById("mission-map").addEventListener("click", placeMissionSymbol);
+ 
 
     /* =====================================================================
        ⑦ マップをつくろう（統合ツールパネル＆タップで即描画されるCanvas）
@@ -3204,37 +3656,15 @@
     const stampImageCache = {};
 
     const EXTRA_PARTS = [
-      {
-        id: 'traffic_light',
-        name: 'しんごう',
-        svg: `<svg viewBox="0 0 100 100"><rect x="14" y="32" width="72" height="36" rx="18" fill="#334155"/><circle cx="30" cy="50" r="10" fill="#22c55e"/><circle cx="50" cy="50" r="10" fill="#eab308"/><circle cx="70" cy="50" r="10" fill="#ef4444"/></svg>`
-      },
-      {
-        id: 'crosswalk',
-        name: 'おうだん歩道',
-        svg: `<svg viewBox="0 0 100 100"><rect x="16" y="24" width="68" height="52" fill="#64748b" rx="8"/><rect x="24" y="30" width="52" height="7" fill="#fff"/><rect x="24" y="46" width="52" height="7" fill="#fff"/><rect x="24" y="62" width="52" height="7" fill="#fff"/></svg>`
-      },
-      {
-        id: 'station_box',
-        name: '駅',
-        svg: `<svg viewBox="0 0 100 100"><rect x="18" y="26" width="64" height="48" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="7"/><text x="50" y="60" text-anchor="middle" font-size="30" font-weight="900" fill="#0f172a">駅</text></svg>`
-      },
-      {
-        id: 'bridge',
-        name: '橋',
-        svg: `<svg viewBox="0 0 100 100"><path d="M12 36 Q50 54 88 36" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/><path d="M12 64 Q50 46 88 64" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: 'park_tree',
-        name: '公園・木',
-        svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="38" r="24" fill="#22c55e" stroke="#15803d" stroke-width="5"/><rect x="44" y="58" width="12" height="26" fill="#92400e"/></svg>`
-      }
+      { id: 'traffic_light', name: 'しんごう', svg: '<svg viewBox="0 0 100 100"><rect x="14" y="32" width="72" height="36" rx="18" fill="#334155"/><circle cx="30" cy="50" r="10" fill="#22c55e"/><circle cx="50" cy="50" r="10" fill="#eab308"/><circle cx="70" cy="50" r="10" fill="#ef4444"/></svg>' },
+      { id: 'crosswalk', name: 'おうだん歩道', svg: '<svg viewBox="0 0 100 100"><rect x="16" y="24" width="68" height="52" fill="#64748b" rx="8"/><rect x="24" y="30" width="52" height="7" fill="#fff"/><rect x="24" y="46" width="52" height="7" fill="#fff"/><rect x="24" y="62" width="52" height="7" fill="#fff"/></svg>' },
+      { id: 'station_box', name: '駅', svg: '<svg viewBox="0 0 100 100"><rect x="18" y="26" width="64" height="48" rx="12" fill="#fff" stroke="#0f172a" stroke-width="7"/><text x="50" y="60" text-anchor="middle" font-size="30" font-weight="900" fill="#0f172a">駅</text></svg>' },
+      { id: 'bridge', name: '橋', svg: '<svg viewBox="0 0 100 100"><path d="M12 36 Q50 54 88 36" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/><path d="M12 64 Q50 46 88 64" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/></svg>' },
+      { id: 'park_tree', name: '公園・木', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="38" r="24" fill="#22c55e" stroke="#15803d" stroke-width="5"/><rect x="44" y="58" width="12" height="26" fill="#92400e"/></svg>' }
     ];
-
-    // 統合パネルに並べる25個のスタンプ（しんごう・街パーツ5種 ＋ 主要地図記号20種）
     const UNIFIED_MAKER_STAMPS = [
-      ...EXTRA_PARTS.map(p => ({ id: p.id, name: p.name, svg: p.svg })),
-      ...MAP_SYMBOLS.slice(0, 20).map(s => ({ id: s.id, name: s.shortName, svg: s.svg }))
+      ...EXTRA_PARTS.map(part => ({ id: part.id, name: part.name, svg: part.svg })),
+      ...MAP_SYMBOLS.map(sym => ({ id: sym.id, name: sym.shortName, svg: sym.svg }))
     ];
 
     function preloadStampImage(id, svgStr) {
@@ -3296,20 +3726,25 @@
     });
 
     function buildUnifiedMakerGrid() {
-      const grid = document.getElementById('maker-unified-grid');
-      if (!grid) return;
-      grid.innerHTML = '';
-      UNIFIED_MAKER_STAMPS.forEach(item => {
-        const isAct = makerTool.kind === 'stamp' && makerTool.value === item.id;
-        const btn = document.createElement('div');
-        btn.className = 'super-sq-frame maker-stamp-btn' + (isAct ? ' active' : '');
-        btn.title = item.name;
-        btn.innerHTML = `<div class="super-sq-body">${item.svg}</div>`;
-        btn.onclick = () => selectMakerStamp(item, btn);
-        grid.appendChild(btn);
-      });
+      const extraGrid = document.getElementById("maker-extra-grid");
+      const symbolGrid = document.getElementById("maker-unified-grid");
+      if (!extraGrid || !symbolGrid) return;
+      extraGrid.innerHTML = "";
+      symbolGrid.innerHTML = "";
+      const renderStamps = (grid, items) => {
+        items.forEach(item => {
+          const isAct = makerTool.kind === "stamp" && makerTool.value === item.id;
+          const btn = document.createElement("div");
+          btn.className = "super-sq-frame maker-stamp-btn" + (isAct ? " active" : "");
+          btn.title = item.name;
+          btn.innerHTML = "<div class=\"super-sq-body\">" + item.svg + "</div>";
+          btn.onclick = () => selectMakerStamp(item, btn);
+          grid.appendChild(btn);
+        });
+      };
+      renderStamps(extraGrid, EXTRA_PARTS);
+      renderStamps(symbolGrid, MAP_SYMBOLS.map(sym => ({ id: sym.id, name: sym.shortName, svg: sym.svg })));
     }
-
     function selectMakerTerrain(value, label, btn) {
       playTone('tap');
       makerTool = { kind: 'terrain', value, label };
@@ -3478,24 +3913,33 @@
         if (st.img) ctx.drawImage(st.img, st.x - 30, st.y - 30, 60, 60);
       });
 
-      // 右上に真円の方いじしん
+      // 右上に⑥と同じ大きさ・形の方位磁針
       ctx.save();
-      const cr = Math.max(28, Math.round(W * 0.028));
-      ctx.translate(W - cr - 18, cr + 18);
+      const cr = Math.max(1, Math.round(W * 38 / 1200));
+      ctx.translate(W - cr - 18, cr + 24);
       ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#0f172a';
+      ctx.strokeStyle = '#334155';
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.moveTo(0, -cr * 0.72); ctx.lineTo(cr * 0.22, 0); ctx.lineTo(-cr * 0.22, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#cbd5e1';
-      ctx.beginPath(); ctx.moveTo(0, cr * 0.72); ctx.lineTo(cr * 0.22, 0); ctx.lineTo(-cr * 0.22, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-cr * 0.68, 0); ctx.lineTo(cr * 0.68, 0); ctx.stroke();
 
-      ctx.fillStyle = '#991b1b';
-      ctx.font = `900 ${Math.round(cr * 0.42)}px "Zen Maru Gothic", sans-serif`;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(0, -cr * 0.63); ctx.lineTo(cr * 0.16, 0); ctx.lineTo(-cr * 0.16, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(0, cr * 0.63); ctx.lineTo(cr * 0.16, 0); ctx.lineTo(-cr * 0.16, 0); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 ' + Math.max(8, Math.round(cr * 0.29)) + 'px \"Zen Maru Gothic\", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('北', 0, -cr * 0.22);
+      ctx.fillText('北', 0, -cr * 0.68);
+      ctx.fillStyle = '#334155';
+      ctx.font = '900 ' + Math.max(7, Math.round(cr * 0.24)) + 'px \"Zen Maru Gothic\", sans-serif';
+      ctx.fillText('東', cr * 0.79, cr * 0.10);
+      ctx.fillText('南', 0, cr * 0.88);
+      ctx.fillText('西', -cr * 0.79, cr * 0.10);
       ctx.restore();
     }
 
@@ -3548,146 +3992,126 @@
       link.click();
     }
 
-    /* =====================================================================
-       ⑧ ほういじしん
-       ===================================================================== */
-    let compassShow8Dir = true;
-    let compassHeading = 0;
-    let compassSensorActive = false;
-
-    function initCompass() {
-      renderCompassMarks();
-      setupCompassManualDrag();
+    function isKeyboardActionElement(el) {
+      if (!(el instanceof HTMLElement || el instanceof SVGElement)) return false;
+      return el.matches('button, a[href], input, select, textarea, [role="button"], [onclick]') || typeof el.onclick === 'function';
     }
 
-    function toggleCompass8Dir() {
-      playTone('tap');
-      compassShow8Dir = !compassShow8Dir;
-      document.getElementById('compass-dir-label').textContent = compassShow8Dir ? '8方い' : '4方い';
-      renderCompassMarks();
-    }
-
-    function renderCompassMarks() {
-      const g = document.getElementById('compass-marks');
-      let html = '';
-
-      for (let deg = 0; deg < 360; deg += 10) {
-        const isMajor = deg % 45 === 0;
-        const len = isMajor ? 16 : 8;
-        const w = isMajor ? 3 : 1.5;
-        html += `<line x1="300" y1="64" x2="300" y2="${64 + len}" stroke="#64748b" stroke-width="${w}" transform="rotate(${deg} 300 300)" />`;
-      }
-
-      const dirs4 = [
-        { label: '北', deg: 0, color: '#ef4444', size: 30 },
-        { label: '東', deg: 90, color: '#ffffff', size: 28 },
-        { label: '南', deg: 180, color: '#ffffff', size: 28 },
-        { label: '西', deg: 270, color: '#ffffff', size: 28 }
-      ];
-
-      const dirs8 = [
-        { label: '北東', deg: 45, color: '#7dd3fc', size: 20 },
-        { label: '南東', deg: 135, color: '#7dd3fc', size: 20 },
-        { label: '南西', deg: 225, color: '#7dd3fc', size: 20 },
-        { label: '北西', deg: 315, color: '#7dd3fc', size: 20 }
-      ];
-
-      dirs4.forEach(d => {
-        const rad = (d.deg - 90) * Math.PI / 180;
-        const r = 262;
-        const x = 300 + r * Math.cos(rad);
-        const y = 300 + r * Math.sin(rad);
-        html += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${d.size}" font-weight="900" fill="${d.color}">${d.label}</text>`;
+    function prepareKeyboardTargets(root = document) {
+      const nodes = root === document ? [...document.querySelectorAll('*')] : [root, ...root.querySelectorAll('*')];
+      nodes.forEach(el => {
+        const isCanvas = el.id === 'maker-canvas' || el.id === 'mission-map';
+        if (isCanvas && !el.hasAttribute('tabindex')) {
+          el.setAttribute('tabindex', '0');
+          el.setAttribute('role', 'button');
+          el.setAttribute('aria-label', el.id === 'maker-canvas' ? '地図をえがく場所。Enterで中央に操作' : '地図に記号を置く場所。Enterで中央に置く');
+        } else if (isKeyboardActionElement(el) && !el.hasAttribute('tabindex') && !el.matches('button, a[href], input, select, textarea')) {
+          el.setAttribute('tabindex', '0');
+        }
       });
+    }
 
-      if (compassShow8Dir) {
-        dirs8.forEach(d => {
-          const rad = (d.deg - 90) * Math.PI / 180;
-          const r = 262;
-          const x = 300 + r * Math.cos(rad);
-          const y = 300 + r * Math.sin(rad);
-          html += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${d.size}" font-weight="900" fill="${d.color}">${d.label}</text>`;
+    function getVisibleKeyboardTargets() {
+      const modalLayer = document.querySelector('.modal-overlay.active, .mission-command-overlay.active');
+      return [...document.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [tabindex]')]
+        .filter(el => {
+          if (modalLayer && !modalLayer.contains(el)) return false;
+          if (el.tabIndex < 0 || el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+          const style = getComputedStyle(el);
+          return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
         });
+    }
+
+    function moveKeyboardFocus(direction) {
+      const targets = getVisibleKeyboardTargets();
+      if (!targets.length) return false;
+      const current = document.activeElement;
+      const currentIndex = targets.indexOf(current);
+      if (currentIndex < 0) {
+        const rects = targets.map(el => ({ el, rect: el.getBoundingClientRect() }));
+        const first = rects.sort((a, b) => {
+          if (direction === 'ArrowRight') return a.rect.left - b.rect.left || a.rect.top - b.rect.top;
+          if (direction === 'ArrowLeft') return b.rect.right - a.rect.right || a.rect.top - b.rect.top;
+          if (direction === 'ArrowDown') return a.rect.top - b.rect.top || a.rect.left - b.rect.left;
+          return b.rect.bottom - a.rect.bottom || a.rect.left - b.rect.left;
+        })[0].el;
+        first.focus({ preventScroll: true });
+        return true;
       }
 
-      g.innerHTML = html;
-    }
-
-    function setNeedleAngle(deg) {
-      compassHeading = deg;
-      document.getElementById('compass-needle').setAttribute('transform', `rotate(${deg} 300 300)`);
-    }
-
-    function enableCompassSensor() {
-      playTone('tap');
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission()
-          .then(state => {
-            if (state === 'granted') bindOrientationListener();
-            else document.getElementById('compass-status').textContent = 'センサーきょかがオフです（手動で回せます）';
-          })
-          .catch(() => {
-            document.getElementById('compass-status').textContent = 'センサーひたいおうたんまつです（ドラッグで回せます）';
-          });
-      } else {
-        bindOrientationListener();
-      }
-    }
-
-    function bindOrientationListener() {
-      const handler = (e) => {
-        let heading = null;
-        if (typeof e.webkitCompassHeading === 'number') {
-          heading = e.webkitCompassHeading;
-        } else if (e.absolute && typeof e.alpha === 'number') {
-          heading = 360 - e.alpha;
-        } else if (typeof e.alpha === 'number') {
-          heading = 360 - e.alpha;
-        }
-
-        if (heading !== null && !isNaN(heading)) {
-          compassSensorActive = true;
-          setNeedleAngle(-heading);
-          document.getElementById('compass-status').textContent = `📡 センサーどうさ中（北の向き：${Math.round(heading)}°）`;
-        }
-      };
-
-      window.addEventListener('deviceorientationabsolute', handler, true);
-      window.addEventListener('deviceorientation', handler, true);
-      document.getElementById('compass-status').textContent = '📡 センサーたいき中…（つくえに水平においてください）';
-    }
-
-    let compassDragBound = false;
-    function setupCompassManualDrag() {
-      if (compassDragBound) return;
-      compassDragBound = true;
-      const svg = document.getElementById('compass-svg');
-      let dragging = false;
-
-      function updateFromPointer(e) {
-        const rect = svg.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const angle = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90;
-        setNeedleAngle(angle);
-      }
-
-      svg.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        svg.setPointerCapture(e.pointerId);
-        updateFromPointer(e);
+      const source = current.getBoundingClientRect();
+      const sx = source.left + source.width / 2;
+      const sy = source.top + source.height / 2;
+      let best = null;
+      let bestScore = Infinity;
+      targets.forEach(el => {
+        if (el === current) return;
+        const rect = el.getBoundingClientRect();
+        const dx = rect.left + rect.width / 2 - sx;
+        const dy = rect.top + rect.height / 2 - sy;
+        const primary = direction === 'ArrowRight' ? dx : direction === 'ArrowLeft' ? -dx : direction === 'ArrowDown' ? dy : -dy;
+        if (primary <= 1) return;
+        const secondary = Math.abs(direction === 'ArrowRight' || direction === 'ArrowLeft' ? dy : dx);
+        const score = primary + secondary * 2.2;
+        if (score < bestScore) { best = el; bestScore = score; }
       });
-      svg.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        updateFromPointer(e);
+      if (!best) return false;
+      best.focus({ preventScroll: true });
+      return true;
+    }
+
+    function activateKeyboardTarget(el) {
+      if (el.id === 'maker-canvas') {
+        const rect = el.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+        el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+        return true;
+      }
+      if (el.id === 'mission-map') {
+        const rect = el.getBoundingClientRect();
+        el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }));
+        return true;
+      }
+      if (isKeyboardActionElement(el)) { el.click(); return true; }
+      return false;
+    }
+
+    function initKeyboardNavigation() {
+      prepareKeyboardTargets();
+      const observer = new MutationObserver(records => {
+        records.forEach(record => record.addedNodes.forEach(node => {
+          if (node.nodeType === Node.ELEMENT_NODE) prepareKeyboardTargets(node);
+        }));
       });
-      svg.addEventListener('pointerup', () => {
-        dragging = false;
+      observer.observe(document.body, { childList: true, subtree: true });
+      document.addEventListener('keydown', event => {
+        const target = event.target;
+        const isTextEntry = target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable);
+        if (isTextEntry) return;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+          if (moveKeyboardFocus(event.key)) event.preventDefault();
+          return;
+        }
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const active = document.activeElement;
+        if (!active || active === document.body) return;
+        const modalLayer = document.querySelector('.modal-overlay.active, .mission-command-overlay.active');
+        if (modalLayer && !modalLayer.contains(active)) {
+          getVisibleKeyboardTargets()[0]?.focus({ preventScroll: true });
+          event.preventDefault();
+          return;
+        }
+        const nativeControl = active.matches('button, a[href], input, select, textarea');
+        if (nativeControl) return;
+        if (activateKeyboardTarget(active)) event.preventDefault();
       });
     }
 
     // しょきじゅんび
     initListScreen();
+    initKeyboardNavigation();
   </script>
 </body>
 </html>
