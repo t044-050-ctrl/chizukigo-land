@@ -5,9 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>地図記号ランド</title>
-  <meta property="og:title" content="地図記号ランド">
-    <meta property="og:description" content="【３年社会】地図記号の学習アプリです。">
-    <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -1485,7 +1482,7 @@
     .mission-stage-btn { min-width:0; padding:0.6vh 0.25vw; font-size:clamp(9px,0.9vw,13px); }
     .mission-stage-btn.active { background:#fef3c7; border-color:#d97706; color:#92400e; }
     .mission-command-area { display:flex; flex-direction:column; gap:0.55vh; min-height:0; flex:1; }
-    .mission-command-card { flex:1 1 0; min-height:8.5vh; min-width:0; width:100%; box-sizing:border-box; overflow-wrap:anywhere; border:2.5px solid #d97706; border-radius:14px; background:#fff7ed; padding:0.7vh 0.75vw; color:#7c2d12; font-size:clamp(16px,1.55vw,22px); font-weight:900; line-height:1.25; white-space:pre-line; cursor:pointer; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .mission-command-card { flex:1 1 0; min-height:8.5vh; min-width:0; width:100%; box-sizing:border-box; overflow-wrap:anywhere; border:2.5px solid #d97706; border-radius:14px; background:#fff7ed; padding:0.7vh 0.75vw; color:#7c2d12; font-weight:900; line-height:1.2; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.45vh; text-align:center; }.mission-order-title { font-size:clamp(18px,1.75vw,25px); }.mission-command-symbol-badge { font-size:clamp(16px,1.45vw,20px); }.mission-command-symbol-badge svg { width:clamp(34px,3.5vw,48px); height:clamp(34px,3.5vw,48px); }.mission-order-explanation { font-size:clamp(16px,1.4vw,20px); }.mission-command-symbol-badge { display:flex; align-items:center; justify-content:center; gap:0.45vw; padding:0.25vh 0.55vw; border:2px solid #cbd5e1; border-radius:10px; background:#ffffff; color:#0f172a; font-size:clamp(16px,1.45vw,20px); }.mission-command-symbol-badge svg { width:clamp(34px,3.5vw,48px); height:clamp(34px,3.5vw,48px); }.mission-order-explanation-label { font-size:clamp(10px,0.9vw,13px); color:#92400e; }.mission-order-explanation { font-size:clamp(16px,1.4vw,20px); }
     .mission-command-actions { display:flex; gap:0.35vw; }
     .mission-command-actions button { flex:1; padding:0.45vh 0.35vw; font-size:clamp(9px,0.9vw,13px); }
     .mission-erase-btn.active { background:#ffe4e6; border-color:#e11d48; color:#9f1239; }
@@ -1497,7 +1494,7 @@
     .mission-symbol-tile.active { background:#d97706; transform:scale(1.05); }
     .mission-command-overlay { position:absolute; inset:0; z-index:85; display:none; align-items:center; justify-content:center; padding:6%; background:rgba(15,23,42,0.88); cursor:pointer; }
     .mission-command-overlay.active { display:flex; }
-    .mission-command-full { width:100%; min-height:55%; display:flex; align-items:center; justify-content:center; background:#fff7ed; border:5px solid #d97706; border-radius:26px; padding:5%; color:#7c2d12; font-size:clamp(28px,5vw,70px); font-weight:900; line-height:1.5; text-align:center; white-space:pre-line; }
+    .mission-command-full { width:100%; min-height:55%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh; background:#fff7ed; border:5px solid #d97706; border-radius:26px; padding:5%; color:#7c2d12; font-weight:900; line-height:1.35; text-align:center; }.mission-command-full-top { display:flex; align-items:center; justify-content:center; gap:1.5vw; }.mission-command-full-title { font-size:clamp(34px,5vw,72px); }.mission-command-full-badge { display:flex; align-items:center; gap:0.8vw; padding:0.5vh 1vw; border:3px solid #cbd5e1; border-radius:16px; background:#fff; color:#0f172a; font-size:clamp(26px,3.4vw,48px); }.mission-command-full-badge svg { width:clamp(60px,9vw,116px); height:clamp(60px,9vw,116px); }.mission-command-full-explanation { font-size:clamp(28px,4vw,58px); }
     .mission-hidden { display:none !important; }
 
     /* モーダル（クリアけっかなど・単一枠） */
@@ -1854,14 +1851,14 @@
           <div class="mission-stage-label">ステージをえらぶ</div>
           <div class="mission-stage-selector"><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(0)">ステージ①</button><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(1)">ステージ②</button><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(2)">ステージ③</button></div>
           <div id="mission-command-area" class="mission-command-area mission-hidden">
-            <div id="mission-command-card" class="mission-command-card" onclick="toggleMissionCommandFullscreen()">指令カード</div>
+            <div id="mission-command-card" class="mission-command-card" onclick="toggleMissionCommandFullscreen()"><div class="mission-order-title" id="mission-order-title"></div><div class="mission-command-symbol-badge" id="mission-command-symbol-badge"></div><div class="mission-order-explanation" id="mission-order-explanation"></div></div>
             <div class="mission-command-actions"><button id="mission-next-btn" class="capsule-btn amber" onclick="nextMissionCommand()">つぎの指令</button><button id="mission-answer-btn" class="capsule-btn primary mission-hidden" onclick="showMissionAnswer()">答え</button></div>
 <div class="mission-command-actions"><button class="capsule-btn" onclick="missionUndoPlacement()">↩️ もどす</button><button id="mission-erase-btn" class="capsule-btn mission-erase-btn" onclick="toggleMissionEraseMode()">🧽 消す</button><button class="capsule-btn" onclick="missionClearPlacements()">🗑️ 全消去</button></div>
                         <div id="mission-symbol-hint" class="mission-symbol-hint">記号を選んで、地図をタップしておこう</div><div id="mission-symbol-grid" class="mission-symbol-grid"></div>
           </div>
         </div></div>
       </div>
-      <div id="mission-command-overlay" class="mission-command-overlay" onclick="toggleMissionCommandFullscreen()"><div id="mission-command-full" class="mission-command-full"></div></div>
+      <div id="mission-command-overlay" class="mission-command-overlay" onclick="toggleMissionCommandFullscreen()"><div id="mission-command-full" class="mission-command-full"><div class="mission-command-full-top"><div id="mission-command-full-title" class="mission-command-full-title"></div><div id="mission-command-full-badge" class="mission-command-full-badge"></div></div><div id="mission-command-full-explanation" class="mission-command-full-explanation"></div></div></div>
     </section>
 
     <!-- けっかモーダル（単一枠） -->
@@ -3535,9 +3532,24 @@
     function updateMissionCommand() {
       if (missionStageIndex < 0) return;
       const command = MISSION_STAGES[missionStageIndex].commands[missionCommandIndex];
-      const text = "指令" + MISSION_CIRCLED[missionCommandIndex] + String.fromCharCode(10) + command.text;
-      document.getElementById("mission-command-card").textContent = text;
-      document.getElementById("mission-command-full").textContent = text;
+      const separator = command.text.indexOf("：");
+      const explanation = separator >= 0 ? command.text.slice(separator + 1).trim() : command.text;
+      const symbol = MAP_SYMBOLS.find(item => item.id === command.id);
+      const title = "指令" + MISSION_CIRCLED[missionCommandIndex];
+      document.getElementById("mission-order-title").textContent = title;
+      document.getElementById("mission-command-full-title").textContent = title;
+      const fillBadge = badge => {
+        badge.innerHTML = "";
+        if (!symbol) return;
+        badge.insertAdjacentHTML("beforeend", symbol.svg);
+        const label = document.createElement("span");
+        label.textContent = symbol.shortName;
+        badge.appendChild(label);
+      };
+      fillBadge(document.getElementById("mission-command-symbol-badge"));
+      fillBadge(document.getElementById("mission-command-full-badge"));
+      document.getElementById("mission-order-explanation").textContent = explanation;
+      document.getElementById("mission-command-full-explanation").textContent = explanation;
       const isLast = missionCommandIndex === 9;
       document.getElementById("mission-next-btn").classList.toggle("mission-hidden", isLast);
       document.getElementById("mission-answer-btn").classList.toggle("mission-hidden", !isLast);
