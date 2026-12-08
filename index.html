@@ -1482,9 +1482,14 @@
     .mission-stage-btn { min-width:0; padding:0.6vh 0.25vw; font-size:clamp(9px,0.9vw,13px); }
     .mission-stage-btn.active { background:#fef3c7; border-color:#d97706; color:#92400e; }
     .mission-command-area { display:flex; flex-direction:column; gap:0.55vh; min-height:0; flex:1; }
-    .mission-command-card { flex:1 1 0; min-height:8.5vh; min-width:0; width:100%; box-sizing:border-box; overflow-wrap:anywhere; border:2.5px solid #d97706; border-radius:14px; background:#fff7ed; padding:0.7vh 0.75vw; color:#7c2d12; font-weight:900; line-height:1.2; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.45vh; text-align:center; }.mission-order-title { font-size:clamp(18px,1.75vw,25px); }.mission-command-symbol-badge { font-size:clamp(16px,1.45vw,20px); }.mission-command-symbol-badge svg { width:clamp(34px,3.5vw,48px); height:clamp(34px,3.5vw,48px); }.mission-order-explanation { font-size:clamp(16px,1.4vw,20px); }.mission-command-symbol-badge { display:flex; align-items:center; justify-content:center; gap:0.45vw; padding:0.25vh 0.55vw; border:2px solid #cbd5e1; border-radius:10px; background:#ffffff; color:#0f172a; font-size:clamp(16px,1.45vw,20px); }.mission-command-symbol-badge svg { width:clamp(34px,3.5vw,48px); height:clamp(34px,3.5vw,48px); }.mission-order-explanation-label { font-size:clamp(10px,0.9vw,13px); color:#92400e; }.mission-order-explanation { font-size:clamp(16px,1.4vw,20px); }
+    .mission-command-card { flex:1 1 0; min-height:8.5vh; min-width:0; width:100%; box-sizing:border-box; overflow-wrap:anywhere; border:2.5px solid #d97706; border-radius:14px; background:#fff7ed; padding:0.7vh 0.75vw; color:#7c2d12; font-weight:900; line-height:1.2; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.5em; text-align:center; }.mission-order-title { font-size:clamp(18px,1.75vw,25px); }.mission-command-symbol-badge { font-size:clamp(16px,1.45vw,20px); }.mission-command-symbol-badge svg { width:clamp(34px,3.5vw,48px); height:clamp(34px,3.5vw,48px); }.mission-order-explanation { font-size:clamp(16px,1.4vw,20px); }.mission-command-symbol-badge { display:flex; align-items:center; justify-content:center; gap:0.45vw; padding:0.25vh 0.55vw; border:2px solid #cbd5e1; border-radius:10px; background:#ffffff; color:#0f172a; font-size:clamp(16px,1.45vw,20px); }.mission-command-symbol-badge svg { width:clamp(34px,3.5vw,48px); height:clamp(34px,3.5vw,48px); }.mission-order-explanation-label { font-size:clamp(10px,0.9vw,13px); color:#92400e; }.mission-order-explanation { font-size:clamp(16px,1.4vw,20px); }
     .mission-command-actions { display:flex; gap:0.35vw; }
     .mission-command-actions button { flex:1; padding:0.45vh 0.35vw; font-size:clamp(9px,0.9vw,13px); }
+    .mission-answer-controls { display:flex; gap:0.35vw; width:100%; }
+    .mission-answer-mode { display:flex; flex:1.25; min-width:0; gap:2px; padding:2px; border:2px solid #d97706; border-radius:9999px; background:#fff7ed; }
+    .mission-answer-mode button, .mission-overlay-toggle { min-width:0; flex:1; border:0; border-radius:9999px; padding:0.5vh 0.25vw; font-size:clamp(9px,0.85vw,12px); font-weight:900; cursor:pointer; background:transparent; color:#7c2d12; white-space:nowrap; }
+    .mission-answer-mode button.active, .mission-overlay-toggle.active { background:#d97706; color:#fff; }
+    .mission-overlay-toggle { flex:0.9; border:2px solid #d97706; background:#fff7ed; }
     .mission-erase-btn.active { background:#ffe4e6; border-color:#e11d48; color:#9f1239; }
     .mission-symbol-hint { font-size:clamp(9px,0.85vw,12px); font-weight:700; color:#64748b; text-align:center; }
     .mission-symbol-grid { flex:0 0 auto; min-height:0; display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(5,auto); align-content:end; gap:0.35vh 0.25vw; }
@@ -1852,7 +1857,11 @@
           <div class="mission-stage-selector"><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(0)">ステージ①</button><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(1)">ステージ②</button><button class="capsule-btn mission-stage-btn" onclick="selectMissionStage(2)">ステージ③</button></div>
           <div id="mission-command-area" class="mission-command-area mission-hidden">
             <div id="mission-command-card" class="mission-command-card" onclick="toggleMissionCommandFullscreen()"><div class="mission-order-title" id="mission-order-title"></div><div class="mission-command-symbol-badge" id="mission-command-symbol-badge"></div><div class="mission-order-explanation" id="mission-order-explanation"></div></div>
-            <div class="mission-command-actions"><button id="mission-next-btn" class="capsule-btn amber" onclick="nextMissionCommand()">つぎの指令</button><button id="mission-answer-btn" class="capsule-btn primary mission-hidden" onclick="showMissionAnswer()">答え</button></div>
+            <div class="mission-command-actions"><button id="mission-next-btn" class="capsule-btn amber" onclick="nextMissionCommand()">つぎの指令</button><button id="mission-answer-btn" class="capsule-btn primary mission-hidden" onclick="showMissionAnswer()">答えを見る</button></div>
+            <div id="mission-answer-controls" class="mission-answer-controls mission-hidden">
+              <div class="mission-answer-mode"><button id="mission-show-answer-btn" onclick="setMissionMapView('answer')">答え</button><button id="mission-show-own-btn" class="active" onclick="setMissionMapView('own')">自分の地図</button></div>
+              <button id="mission-overlay-btn" class="mission-overlay-toggle" onclick="toggleMissionAnswerOverlay()">答えを重ねる OFF</button>
+            </div>
 <div class="mission-command-actions"><button class="capsule-btn" onclick="missionUndoPlacement()">↩️ もどす</button><button id="mission-erase-btn" class="capsule-btn mission-erase-btn" onclick="toggleMissionEraseMode()">🧽 消す</button><button class="capsule-btn" onclick="missionClearPlacements()">🗑️ 全消去</button></div>
                         <div id="mission-symbol-hint" class="mission-symbol-hint">記号を選んで、地図をタップしておこう</div><div id="mission-symbol-grid" class="mission-symbol-grid"></div>
           </div>
@@ -3469,12 +3478,15 @@
     }
 
 
-    const MISSION_STAGES = [{"title":"まちの交差点","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><rect x=\"25\" y=\"24\" width=\"180\" height=\"112\" rx=\"24\" fill=\"#bbf7d0\"/><text x=\"115\" y=\"82\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">公園</text><circle cx=\"65\" cy=\"52\" r=\"12\" fill=\"#16a34a\"/><circle cx=\"165\" cy=\"112\" r=\"12\" fill=\"#16a34a\"/><path d=\"M0 185H800M0 330H800M300 0V520M570 0V520\" stroke=\"#94a3b8\" stroke-width=\"30\" stroke-linecap=\"round\"/><path d=\"M0 185H800M0 330H800M300 0V520M570 0V520\" stroke=\"#ffffff\" stroke-width=\"23\" stroke-linecap=\"round\"/><path d=\"M0 500L800 197\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 500L800 197\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><path d=\"M485 520Q610 420 800 365\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"38\"/><path d=\"M636 407l18 36M648 401l18 36\" stroke=\"#92400e\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"447\" y=\"297\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"486\" y=\"324\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(300 185)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><g transform=\"translate(680 80)\"><circle r=\"20\" fill=\"#22c55e\"/><rect x=\"-5\" y=\"18\" width=\"10\" height=\"23\" fill=\"#92400e\"/></g><g transform=\"translate(740 120)\"><circle r=\"17\" fill=\"#22c55e\"/><rect x=\"-4\" y=\"15\" width=\"8\" height=\"20\" fill=\"#92400e\"/></g>","commands":[{"id":"hospital","x":380,"y":380,"text":"病院：交番の南東で、駅の南西に置く。"},{"id":"library","x":460,"y":100,"text":"図書館：公園の東、信号の北東に置く。"},{"id":"shrine","x":100,"y":260,"text":"神社：公園の南で、交番の西にある道ぞいに置く。"},{"id":"factory","x":340,"y":60,"text":"工場：信号の北で、駅の北西にある道の近くに置く。"},{"id":"city_hall","x":580,"y":380,"text":"市役所：病院の東で、川岸より北に置く。"},{"id":"fire_station","x":620,"y":260,"text":"消防署：駅の東で、信号の南東にある道の近くに置く。"},{"id":"school","x":260,"y":100,"text":"学校：公園の東、信号の北西に置く。"},{"id":"museum","x":700,"y":380,"text":"博物館：駅の東で、線路の南側に置く。"},{"id":"post_office","x":460,"y":460,"text":"郵便局：橋の西で、川の北側に置く。"},{"id":"temple","x":60,"y":380,"text":"寺：公園の南で、交番の西にある道の南側に置く。"}],"initialSymbols":[{"id":"koban","x":220,"y":240},{"id":"museum","x":460,"y":220},{"id":"post_office","x":100,"y":240},{"id":"high_school","x":700,"y":250},{"id":"rice_field","x":370,"y":260}]},{"title":"山と森の村","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><rect x=\"575\" y=\"30\" width=\"195\" height=\"120\" rx=\"28\" fill=\"#bbf7d0\"/><text x=\"670\" y=\"90\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">森</text><circle cx=\"620\" cy=\"55\" r=\"13\" fill=\"#16a34a\"/><circle cx=\"730\" cy=\"125\" r=\"13\" fill=\"#16a34a\"/><path d=\"M0 250Q190 210 385 255T800 235\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"38\"/><path d=\"M0 135H800M220 0V520M575 0V520\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 135H800M220 0V520M575 0V520\" stroke=\"#fff\" stroke-width=\"21\"/><path d=\"M0 360H800\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 360H800\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><path d=\"M410 243V281M430 243V281\" stroke=\"#92400e\" stroke-width=\"7\"/><rect x=\"190\" y=\"341\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"229\" y=\"368\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(420 135)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><path d=\"M20 173L100 33l80 140M110 173L185 53l75 120\" fill=\"#d9f99d\" stroke=\"#65a30d\" stroke-width=\"5\"/><text x=\"140\" y=\"133\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#365314\">山</text>","commands":[{"id":"hospital","x":380,"y":460,"text":"病院：交番の南で、線路ぞいの北がわに置く。"},{"id":"shrine","x":500,"y":180,"text":"神社：森の西で、川の北側に置く。"},{"id":"temple","x":300,"y":420,"text":"寺：山の東で、駅の南に置く。"},{"id":"library","x":700,"y":420,"text":"図書館：学校の東で、森の南に置く。"},{"id":"factory","x":460,"y":420,"text":"工場：駅の東で、線路ぞいの南がわに置く。"},{"id":"fire_station","x":300,"y":180,"text":"消防署：山の東、川の北側に置く。"},{"id":"city_hall","x":300,"y":460,"text":"市役所：山の東で、駅の南西に置く。"},{"id":"post_office","x":300,"y":60,"text":"郵便局：山の東で、川の北にある道の近くに置く。"},{"id":"high_school","x":580,"y":460,"text":"高等学校：学校の東で、線路ぞいの南がわに置く。"},{"id":"museum","x":700,"y":180,"text":"博物館：川の北で、学校と森の間に置く。"}],"initialSymbols":[{"id":"koban","x":340,"y":205},{"id":"school","x":490,"y":310},{"id":"post_office","x":680,"y":195},{"id":"lighthouse","x":100,"y":300},{"id":"rice_field","x":700,"y":300}]},{"title":"海辺と港の町","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><path d=\"M0 420Q230 400 440 420T800 410V520H0Z\" fill=\"#bae6fd\"/><path d=\"M0 420Q230 400 440 420T800 410\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"5\"/><rect x=\"35\" y=\"205\" width=\"170\" height=\"110\" rx=\"24\" fill=\"#bbf7d0\"/><text x=\"120\" y=\"265\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">公園</text><path d=\"M0 175H800M250 0V340M560 0V340\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 175H800M250 0V340M560 0V340\" stroke=\"#fff\" stroke-width=\"21\"/><path d=\"M0 340H800\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 340H800\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><rect x=\"390\" y=\"321\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"429\" y=\"348\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(330 175)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><g transform=\"translate(700 85)\"><circle r=\"20\" fill=\"#22c55e\"/><rect x=\"-5\" y=\"18\" width=\"10\" height=\"23\" fill=\"#92400e\"/></g><path d=\"M0 230H800M0 285H800\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 230H800M0 285H800\" stroke=\"#fff\" stroke-width=\"21\"/>","commands":[{"id":"lighthouse","x":700,"y":380,"text":"灯台：海岸のすぐ北で、駅の東に置く。"},{"id":"port","x":60,"y":380,"text":"港：海岸のすぐ北で、公園の南西に置く。"},{"id":"high_school","x":500,"y":100,"text":"高等学校：駅の北で、工場の東に置く。"},{"id":"museum","x":220,"y":100,"text":"博物館：公園の北で、図書館の西に置く。"},{"id":"hospital","x":620,"y":380,"text":"病院：交番の南で、駅の東に置く。"},{"id":"post_office","x":740,"y":220,"text":"郵便局：駅の東で、交番の東にある道ぞいに置く。"},{"id":"fire_station","x":780,"y":100,"text":"消防署：工場の東で、信号の北東に置く。"},{"id":"city_hall","x":180,"y":100,"text":"市役所：公園の北で、図書館の西に置く。"},{"id":"shrine","x":300,"y":380,"text":"神社：駅の西で、信号の南に置く。"},{"id":"temple","x":460,"y":380,"text":"寺：駅の南で、工場の南東に置く。"}],"initialSymbols":[{"id":"factory","x":400,"y":115},{"id":"koban","x":620,"y":220},{"id":"library","x":300,"y":115},{"id":"school","x":100,"y":100},{"id":"rice_field","x":520,"y":300}]}];const MISSION_CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
+    const MISSION_STAGES = [{"title":"まちの交差点","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><rect x=\"25\" y=\"24\" width=\"180\" height=\"112\" rx=\"24\" fill=\"#bbf7d0\"/><text x=\"115\" y=\"82\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">公園</text><rect x=\"25\" y=\"220\" width=\"115\" height=\"62\" rx=\"16\" fill=\"#fef3c7\" stroke=\"#f59e0b\" stroke-width=\"2\"/><text x=\"82\" y=\"257\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#92400e\">広場</text><circle cx=\"65\" cy=\"52\" r=\"12\" fill=\"#16a34a\"/><circle cx=\"165\" cy=\"112\" r=\"12\" fill=\"#16a34a\"/><path d=\"M0 185H800M0 330H800M300 0V520M570 0V520\" stroke=\"#94a3b8\" stroke-width=\"30\" stroke-linecap=\"round\"/><path d=\"M0 185H800M0 330H800M300 0V520M570 0V520\" stroke=\"#ffffff\" stroke-width=\"23\" stroke-linecap=\"round\"/><path d=\"M0 500L800 197\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 500L800 197\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><path d=\"M485 520Q610 420 800 365\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"38\"/><path d=\"M636 407l18 36M648 401l18 36\" stroke=\"#92400e\" stroke-width=\"7\" stroke-linecap=\"round\"/><rect x=\"447\" y=\"297\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"486\" y=\"324\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(300 185)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><g transform=\"translate(680 80)\"><circle r=\"20\" fill=\"#22c55e\"/><rect x=\"-5\" y=\"18\" width=\"10\" height=\"23\" fill=\"#92400e\"/></g><g transform=\"translate(740 120)\"><circle r=\"17\" fill=\"#22c55e\"/><rect x=\"-4\" y=\"15\" width=\"8\" height=\"20\" fill=\"#92400e\"/></g>","commands":[{"id":"hospital","x":380,"y":380,"text":"病院：田んぼの南で、交番の南東、下の道の南側に置く。"},{"id":"museum","x":740,"y":285,"text":"博物館：高等学校の東で、線路の南側、下の道の北側に置く。"},{"id":"shrine","x":150,"y":380,"text":"神社：広場の南で、交番の南西、寺院の東、下の道の南側に置く。"},{"id":"factory","x":340,"y":60,"text":"工場：学校の北東、図書館の北西で、信号の北に置く。"},{"id":"city_hall","x":650,"y":380,"text":"市役所：高等学校の南で、病院の東、川岸の北に置く。"}],"initialSymbols":[{"id":"koban","x":220,"y":240},{"id":"high_school","x":660,"y":285},{"id":"rice_field","x":370,"y":260},{"id":"fire_station","x":620,"y":100},{"id":"school","x":260,"y":100},{"id":"post_office","x":460,"y":460},{"id":"temple","x":60,"y":380},{"id":"library","x":460,"y":100}]},{"title":"山と森の村","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><rect x=\"575\" y=\"30\" width=\"195\" height=\"120\" rx=\"28\" fill=\"#bbf7d0\"/><text x=\"670\" y=\"90\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">森</text><circle cx=\"620\" cy=\"55\" r=\"13\" fill=\"#16a34a\"/><circle cx=\"730\" cy=\"125\" r=\"13\" fill=\"#16a34a\"/><rect x=\"25\" y=\"285\" width=\"95\" height=\"55\" rx=\"10\" fill=\"#fef3c7\" stroke=\"#d6a84f\" stroke-width=\"2\"/><path d=\"M40 295V330M55 295V330M70 295V330M85 295V330M100 295V330\" stroke=\"#d6a84f\" stroke-width=\"2\"/><text x=\"72\" y=\"318\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"900\" fill=\"#854d0e\">田んぼ</text><path d=\"M0 250Q190 210 385 255T800 235\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"38\"/><path d=\"M0 135H800M220 0V520M575 0V520\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 135H800M220 0V520M575 0V520\" stroke=\"#fff\" stroke-width=\"21\"/><path d=\"M0 360H800\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 360H800\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><path d=\"M410 243V281M430 243V281\" stroke=\"#92400e\" stroke-width=\"7\"/><rect x=\"190\" y=\"341\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"229\" y=\"368\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(575 135)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><path d=\"M20 173L100 33l80 140M110 173L185 53l75 120\" fill=\"#d9f99d\" stroke=\"#65a30d\" stroke-width=\"5\"/><text x=\"140\" y=\"133\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#365314\">山</text>","commands":[{"id":"town_office","x":340,"y":400,"text":"町村役場：交番の真下で、線路ぞいの南側に置く。"},{"id":"onsen","x":500,"y":230,"text":"おんせん：学校の対岸で、川のすぐ北岸に置く。"},{"id":"temple","x":300,"y":300,"text":"寺：田んぼの東で、駅の北東、川の南側に置く。"},{"id":"library","x":630,"y":410,"text":"図書館：右の縦の道と線路の交差点の南東に置く。"},{"id":"farm_field","x":460,"y":420,"text":"畑：学校の南で、線路ぞいの南側、図書館の西に置く。"}],"initialSymbols":[{"id":"koban","x":340,"y":205},{"id":"school","x":490,"y":310},{"id":"lighthouse","x":100,"y":430},{"id":"rice_field","x":700,"y":300},{"id":"fire_station","x":300,"y":180},{"id":"city_hall","x":300,"y":460},{"id":"post_office","x":300,"y":60},{"id":"high_school","x":740,"y":480},{"id":"museum","x":750,"y":175}]},{"title":"海辺と港の町","baseSvg":"<rect width=\"800\" height=\"520\" fill=\"#fffdf7\"/><path d=\"M0 420Q230 400 440 420T800 410V520H0Z\" fill=\"#bae6fd\"/><path d=\"M0 420Q230 400 440 420T800 410\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"5\"/><rect x=\"35\" y=\"20\" width=\"145\" height=\"75\" rx=\"20\" fill=\"#bbf7d0\"/><text x=\"107\" y=\"67\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\" fill=\"#15803d\">公園</text><path d=\"M0 175H800M250 0V340M560 0V340\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 175H800M250 0V340M560 0V340\" stroke=\"#fff\" stroke-width=\"21\"/><path d=\"M0 340H800\" stroke=\"#334155\" stroke-width=\"13\"/><path d=\"M0 340H800\" stroke=\"#fff\" stroke-width=\"6\" stroke-dasharray=\"16 13\"/><rect x=\"390\" y=\"321\" width=\"78\" height=\"38\" rx=\"12\" fill=\"#fff\" stroke=\"#0f172a\" stroke-width=\"4\"/><text x=\"429\" y=\"348\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"900\">駅</text><g transform=\"translate(250 175)\"><rect x=\"-20\" y=\"-7\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#334155\"/><circle cx=\"-11\" r=\"5\" fill=\"#22c55e\"/><circle r=\"5\" fill=\"#eab308\"/><circle cx=\"11\" r=\"5\" fill=\"#ef4444\"/></g><rect x=\"600\" y=\"20\" width=\"80\" height=\"45\" rx=\"12\" fill=\"#bbf7d0\" stroke=\"#16a34a\" stroke-width=\"2\"/><text x=\"640\" y=\"48\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"900\" fill=\"#15803d\">森</text><g transform=\"translate(700 85)\"><circle r=\"20\" fill=\"#22c55e\"/><rect x=\"-5\" y=\"18\" width=\"10\" height=\"23\" fill=\"#92400e\"/></g><path d=\"M0 230H800M0 285H800\" stroke=\"#94a3b8\" stroke-width=\"28\"/><path d=\"M0 230H800M0 285H800\" stroke=\"#fff\" stroke-width=\"21\"/>","commands":[{"id":"lighthouse","x":716,"y":380,"text":"とう台：駅の東で、海岸ぞい、郵便局の西どなりに置く。"},{"id":"port","x":60,"y":380,"text":"港：学校の南西で、公園の南、海岸ぞいに置く。"},{"id":"high_school","x":500,"y":100,"text":"高等学校：図書館の東で、交番の西、工場の東に置く。"},{"id":"castle_ruins","x":220,"y":70,"text":"しろあと：公園の東で、図書館の北西に置く。"},{"id":"disaster_monument","x":620,"y":380,"text":"さいがいでんしょうひ：交番の南で、灯台の西、駅の東、郵便局の西に置く。"}],"initialSymbols":[{"id":"factory","x":400,"y":115},{"id":"koban","x":620,"y":100},{"id":"library","x":300,"y":115},{"id":"school","x":100,"y":130},{"id":"rice_field","x":350,"y":55},{"id":"post_office","x":760,"y":380},{"id":"fire_station","x":780,"y":100},{"id":"city_hall","x":180,"y":130},{"id":"shrine","x":300,"y":380},{"id":"temple","x":460,"y":380}]}];const MISSION_CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
     let missionStageIndex = -1;
     let missionCommandIndex = 0;
     let missionSelectedSymbol = null;
     let missionPlacements = [];
+    let missionAnswerPlacements = [];
     let missionAnswerShown = false;
+    let missionMapView = "own";
+    let missionAnswerOverlay = false;
     let missionEraseMode = false;
 
     function initMakerMission() {
@@ -3482,7 +3494,10 @@
       missionCommandIndex = 0;
       missionSelectedSymbol = null;
       missionPlacements = [];
+      missionAnswerPlacements = [];
       missionAnswerShown = false;
+      missionMapView = "own";
+      missionAnswerOverlay = false;
       setMissionEraseMode(false);
       document.getElementById("mission-command-overlay").classList.remove("active");
       document.getElementById("mission-command-area").classList.add("mission-hidden");
@@ -3497,15 +3512,15 @@
       missionCommandIndex = 0;
       missionSelectedSymbol = null;
       missionPlacements = (MISSION_STAGES[index].initialSymbols || []).map(item => ({ ...item, fixed: true }));
+      missionAnswerPlacements = [];
       missionAnswerShown = false;
+      missionMapView = "own";
+      missionAnswerOverlay = false;
       setMissionEraseMode(false);
       document.getElementById("mission-stage-name").textContent = MISSION_STAGES[index].title;
       document.getElementById("mission-command-area").classList.remove("mission-hidden");
       document.querySelectorAll(".mission-stage-btn").forEach((btn, i) => btn.classList.toggle("active", i === index));
-      const answerButton = document.getElementById("mission-answer-btn");
-      answerButton.classList.add("mission-hidden");
-      answerButton.textContent = "答え";
-      answerButton.disabled = false;
+      document.getElementById("mission-answer-controls").classList.add("mission-hidden");
       buildMissionSymbolGrid();
       renderMissionMap();
       updateMissionCommand();
@@ -3550,13 +3565,15 @@
       fillBadge(document.getElementById("mission-command-full-badge"));
       document.getElementById("mission-order-explanation").textContent = explanation;
       document.getElementById("mission-command-full-explanation").textContent = explanation;
-      const isLast = missionCommandIndex === 9;
+      const isLast = missionCommandIndex === MISSION_STAGES[missionStageIndex].commands.length - 1;
       document.getElementById("mission-next-btn").classList.toggle("mission-hidden", isLast);
-      document.getElementById("mission-answer-btn").classList.toggle("mission-hidden", !isLast);
+      document.getElementById("mission-answer-btn").classList.toggle("mission-hidden", !isLast || missionAnswerShown);
+      document.getElementById("mission-answer-controls").classList.toggle("mission-hidden", !isLast || !missionAnswerShown);
+      updateMissionAnswerControls();
     }
 
     function nextMissionCommand() {
-      if (missionCommandIndex >= 9) return;
+      if (missionCommandIndex >= MISSION_STAGES[missionStageIndex].commands.length - 1) return;
       playTone("tap");
       missionCommandIndex += 1;
       updateMissionCommand();
@@ -3567,6 +3584,36 @@
       document.getElementById("mission-command-overlay").classList.toggle("active");
     }
 
+    function updateMissionAnswerControls() {
+      const answerBtn = document.getElementById("mission-show-answer-btn");
+      const ownBtn = document.getElementById("mission-show-own-btn");
+      const overlayBtn = document.getElementById("mission-overlay-btn");
+      if (!answerBtn || !ownBtn || !overlayBtn) return;
+      answerBtn.classList.toggle("active", missionMapView === "answer");
+      ownBtn.classList.toggle("active", missionMapView === "own");
+      overlayBtn.classList.toggle("active", missionAnswerOverlay);
+      overlayBtn.textContent = "答えを重ねる " + (missionAnswerOverlay ? "ON" : "OFF");
+      answerBtn.disabled = !missionAnswerShown;
+      answerBtn.style.opacity = missionAnswerShown ? "1" : "0.45";
+    }
+
+    function setMissionMapView(view) {
+      if (view === "answer" && !missionAnswerShown) return;
+      missionMapView = view;
+      updateMissionAnswerControls();
+      renderMissionMap();
+    }
+
+    function toggleMissionAnswerOverlay() {
+      if (!missionAnswerShown) return;
+      missionAnswerOverlay = !missionAnswerOverlay;
+      // 重ね合わせをONにしたら、必ず「自分の地図」を表示元にする。
+      // これにより、自分の地図の上に答えの記号を重ねて表示できる。
+      if (missionAnswerOverlay) missionMapView = "own";
+      updateMissionAnswerControls();
+      renderMissionMap();
+    }
+
     function renderMissionMap() {
       if (missionStageIndex < 0) return;
       const svg = document.getElementById("mission-map");
@@ -3574,12 +3621,19 @@
       const mapRect = svg.getBoundingClientRect();
       const compassYScale = mapRect.width > 0 && mapRect.height > 0 ? (mapRect.width / 800) / (mapRect.height / 520) : 1;
       content += '<g transform="translate(760 54) scale(0.666667 ' + (0.666667 * compassYScale) + ')"><circle cx="0" cy="0" r="38" fill="#ffffff" stroke="#334155" stroke-width="2.5"/><line x1="-26" y1="0" x2="26" y2="0" stroke="#94a3b8" stroke-width="1.5"/><polygon points="0,-24 6,0 -6,0" fill="#ef4444"/><polygon points="0,24 6,0 -6,0" fill="#cbd5e1"/><text x="0" y="-26" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">北</text><text x="30" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">東</text><text x="0" y="34" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">南</text><text x="-30" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#334155">西</text></g>';
-      missionPlacements.forEach(item => {
+      content += '<defs><filter id="mission-answer-red" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs>';
+      const drawPlacements = (items, answer = false) => items.forEach(item => {
         const sym = MAP_SYMBOLS.find(entry => entry.id === item.id);
         if (!sym) return;
-        content += '<svg x="' + (item.x - 22) + '" y="' + (item.y - 22) + '" width="44" height="44" viewBox="0 0 100 100">' +
-          sym.svg.slice(sym.svg.indexOf(">") + 1, sym.svg.lastIndexOf("</svg>")) + "</svg>";
+        const red = answer && !item.fixed;
+        content += '<svg x="' + (item.x - 22) + '" y="' + (item.y - 22) + '" width="44" height="44" viewBox="0 0 100 100"' + (red ? ' style="filter:url(#mission-answer-red)"' : '') + '>' + sym.svg.slice(sym.svg.indexOf(">") + 1, sym.svg.lastIndexOf("</svg>")) + "</svg>";
       });
+      if (missionMapView === "answer") {
+        drawPlacements(missionAnswerPlacements, true);
+      } else {
+        drawPlacements(missionPlacements);
+        if (missionAnswerShown && missionAnswerOverlay) drawPlacements(missionAnswerPlacements, true);
+      }
       svg.innerHTML = content;
     }
 
@@ -3645,14 +3699,17 @@
       if (missionStageIndex < 0) return;
       playTone("correct");
       setMissionEraseMode(false);
-      missionPlacements = [
+      missionAnswerPlacements = [
         ...(MISSION_STAGES[missionStageIndex].initialSymbols || []).map(item => ({ ...item, fixed: true })),
         ...MISSION_STAGES[missionStageIndex].commands.map(command => ({ id: command.id, x: command.x, y: command.y }))
       ];
       missionAnswerShown = true;
+      missionMapView = "answer";
+      missionAnswerOverlay = false;
       document.getElementById("mission-next-btn").classList.add("mission-hidden");
-      document.getElementById("mission-answer-btn").textContent = "答えを表示中";
-      document.getElementById("mission-answer-btn").disabled = true;
+      document.getElementById("mission-answer-btn").classList.add("mission-hidden");
+      document.getElementById("mission-answer-controls").classList.remove("mission-hidden");
+      updateMissionAnswerControls();
       renderMissionMap();
     }
 
